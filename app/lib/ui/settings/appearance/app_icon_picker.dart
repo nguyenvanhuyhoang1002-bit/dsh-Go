@@ -261,11 +261,16 @@ class _IconBackgroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final art = AppIconArt.of(icon);
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()..shader = ui.Gradient.linear(rect.topLeft, rect.bottomRight, [art.from, art.to]),
-    );
+    final scale = size.width / 72;
+    canvas
+      ..save()
+      ..scale(scale)
+      ..translate(-18, -18)
+      ..drawRect(
+        const Rect.fromLTWH(0, 0, 108, 108),
+        Paint()..shader = ui.Gradient.linear(AppIconArt.start, AppIconArt.end, [art.from, art.to]),
+      )
+      ..restore();
   }
 
   @override
