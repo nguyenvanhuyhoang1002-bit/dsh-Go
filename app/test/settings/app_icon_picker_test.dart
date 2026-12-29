@@ -302,8 +302,8 @@ void main() {
       expect(String.fromCharCodes(bytes.sublist(8, 12)), 'WEBP');
       final codec = await ui.instantiateImageCodec(bytes);
       final frame = await codec.getNextFrame();
-      expect(frame.image.width, 256);
-      expect(frame.image.height, 256);
+      expect(frame.image.width, 96);
+      expect(frame.image.height, 157);
       final rgba = (await frame.image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
       final alpha = [
         for (var i = 3; i < rgba.lengthInBytes; i += 4) rgba.getUint8(i),

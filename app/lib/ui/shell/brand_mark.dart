@@ -20,7 +20,7 @@ class BrandMark extends StatelessWidget {
   final bool tile;
 
   /// Tight artwork width / height from the supplied rabbit crop.
-  static const aspect = 221 / 361;
+  static const aspect = 96 / 157;
 
   /// The cropped character is visually centred.
   static const visualCentre = Offset(0.5, 0.5);
