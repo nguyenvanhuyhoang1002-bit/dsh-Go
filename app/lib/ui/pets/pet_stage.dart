@@ -42,6 +42,17 @@ import 'pet_menu.dart';
 import 'pet_perch.dart';
 import '../shell/nova_mascot_motion.dart';
 
+NovaMascotMood _novaMascotMoodFor(PetStateName state) => switch (state) {
+  PetStateName.idle || PetStateName.sleeping => NovaMascotMood.idle,
+  PetStateName.waking => NovaMascotMood.greeting,
+  PetStateName.notification => NovaMascotMood.listening,
+  PetStateName.thinking => NovaMascotMood.thinking,
+  PetStateName.working || PetStateName.juggling || PetStateName.sweeping || PetStateName.carrying =>
+    NovaMascotMood.working,
+  PetStateName.attention => NovaMascotMood.success,
+  PetStateName.error => NovaMascotMood.error,
+};
+
 /// Geometry and timing shared with the tests.
 abstract final class PetMetrics {
   /// The body keeps this far from either end of its perch.
