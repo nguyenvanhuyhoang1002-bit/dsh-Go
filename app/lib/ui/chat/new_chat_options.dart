@@ -11,6 +11,8 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../desktop/platform.dart';
+
 import '../remote/agent_engine_bar.dart' show showAgentEngineSheet;
 import '../../l10n/l10n.dart';
 import '../../runtime/runtime_state.dart';
@@ -145,7 +147,7 @@ class NewChatOptions extends ConsumerWidget {
           AppIcons.engine,
           l10n.agentBackendDsh,
           l10n.agentBackendGroup,
-          () => unawaited(showAgentEngineSheet(context)),
+          () => unawaited(showAgentEngineSheet(context, novaMode: !isDesktop)),
         ),
       if (presets.length > 1 && shownPreset != null)
         item(

@@ -10,6 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../desktop/platform.dart';
+
 import '../remote/agent_engine_bar.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
@@ -221,13 +223,13 @@ class SessionsDrawer extends ConsumerWidget {
           onClose();
         },
       ),
-      AccountNoticeCard(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), onLeave: onClose),
+      if (isDesktop) AccountNoticeCard(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), onLeave: onClose),
       SessionSearchBar(
         onClose: onClose,
         trailing: switcher ? null : _ViewOptionsKey(onClose: onClose, besideSearch: true),
       ),
       // Whose conversations the list below is.
-      AgentEngineBar(onLeave: onClose),
+      AgentEngineBar(onLeave: onClose, novaMode: !isDesktop),
       // 伙伴小屋 has a fixed place here, whatever list or host is showing.
       if (companion)
         CompanionDrawerRow(

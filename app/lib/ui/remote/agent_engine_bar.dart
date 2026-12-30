@@ -34,12 +34,15 @@ import 'channels/channel_bits.dart' show agentHasChannels;
 /// last saw there (asking the Host would start its agents to look at them).
 /// Absent when it has seen none: installing one is the Agents page's business.
 class AgentEngineBar extends ConsumerWidget {
-  const AgentEngineBar({super.key, this.padding = const EdgeInsets.fromLTRB(10, 0, 4, 6), required this.onLeave});
+  const AgentEngineBar({super.key, this.padding = const EdgeInsets.fromLTRB(10, 0, 4, 6), required this.onLeave, this.novaMode = false});
 
   final EdgeInsets padding;
 
   /// The drawer closes for a page pushed over it.
   final VoidCallback onLeave;
+
+  /// Hides sign-in and model-channel configuration from the NOVA phone UI.
+  final bool novaMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,7 +55,10 @@ class AgentEngineBar extends ConsumerWidget {
       dshLabel: l10n.agentBackendDsh,
       hasNativeDsh: hasNativeDsh,
     );
-    if (options.isEmpty) return const SizedBox.shrink();
+    final visibleOptions = novaMode
+        ? options.where((option) => option.backendId != null && !option.signInMissing).toList()
+        : options;
+    if (visibleOptions.isEmpty) return const SizedBox.shrink();
     // What each is doing, asked only while the drawer is on screen.
     final live = TickerMode.valuesOf(context).enabled
         ? ref.watch(agentLiveProvider).value ?? const <AgentLiveSession>[]
@@ -87,14 +93,16 @@ class AgentEngineBar extends ConsumerWidget {
                   child: Row(
                     spacing: 6,
                     children: [
-                      for (final option in options)
+                      for (final option in visibleOptions)
                         _EngineCapsule(
                           id: option.iconId,
                           label: option.label,
                           selected: choice == option.backendId,
                           tone: option.backendId == null ? null : toneOf(option.backendId!),
                           // Signing in first; that page chooses it once it can run.
-                          onTap: () => option.signInMissing && option.backendId != null
+                          onTap: () => novaMode
+                              ? unawaited(ref.read(agentBackendChoiceProvider.notifier).select(option.backendId))
+                              : option.signInMissing && option.backendId != null
                               ? push(AgentSignInPage.route(option.backendId!, choose: true))
                               : unawaited(ref.read(agentBackendChoiceProvider.notifier).select(option.backendId)),
                         ),
@@ -107,11 +115,17 @@ class AgentEngineBar extends ConsumerWidget {
                 visualDensity: VisualDensity.compact,
                 color: DshColors.of(context).textTertiary,
                 icon: const Icon(AppIcons.configure, size: 18),
-                onPressed: () => push(AgentsPage.route()),
+                onPressed: () {
+                  if (novaMode) {
+                    push(MaterialPageRoute<void>(builder: (_) => const AgentsPage(novaMode: true)));
+                  } else {
+                    push(AgentsPage.route());
+                  }
+                },
               ),
             ],
           ),
-          if (choice != null && agentHasChannels(chosen))
+          if (!novaMode && choice != null && agentHasChannels(chosen))
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: AgentRouteChip(backendId: choice),
@@ -184,21 +198,28 @@ class _EngineCapsule extends StatelessWidget {
 
 /// The same choice from a new chat: the host sheet's 「Agent 引擎」 group on
 /// its own.
-Future<void> showAgentEngineSheet(BuildContext context) => showAppSheet<void>(
-  context,
-  isScrollControlled: true,
-  builder: (sheet) => SafeArea(
-    top: false,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: SheetTitleBar.inset + 4),
-          child: SheetTitleBar(sheet.l10n.agentsPick),
-        ),
-        const AgentBackendSection(title: false),
-      ],
+Future<void> showAgentEngineSheet(BuildContext context, {bool novaMode = false}) {
+  if (novaMode) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const AgentsPage(novaMode: true)),
+    );
+  }
+  return showAppSheet<void>(
+    context,
+    isScrollControlled: true,
+    builder: (sheet) => SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SheetTitleBar.inset + 4),
+            child: SheetTitleBar(sheet.l10n.agentsPick),
+          ),
+          const AgentBackendSection(title: false),
+        ],
+      ),
     ),
-  ),
-);
+  );
+}

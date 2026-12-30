@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../desktop/platform.dart';
+
 import '../../l10n/l10n.dart';
 import '../../state/models_state.dart';
 import '../../state/settings_state.dart';
@@ -28,6 +30,7 @@ import '../common/ui_trace.dart';
 import '../onboarding/api_key_page.dart';
 import '../providers/provider_form_page.dart';
 import '../providers/providers_page.dart';
+import '../remote/nova_agent_connect_page.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'composer.dart';
@@ -755,6 +758,7 @@ class ManageModelsLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (!isDesktop) return const SizedBox.shrink();
     return Center(
       child: TextButton(
         onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProvidersPage())),
@@ -1149,6 +1153,18 @@ class _EmptyCatalog extends StatelessWidget {
     final l10n = context.l10n;
     final failure = this.failure?.trim();
     void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    if (!isDesktop) {
+      return EmptyView(
+        padding: _emptyPadding,
+        icon: AppIcons.engine,
+        title: 'Kết nối AI Agent',
+        message: 'NOVA không yêu cầu nhập API key hoặc địa chỉ máy chủ trên điện thoại. Hãy ghép nối Agent bằng mã QR.',
+        action: FilledButton(
+          onPressed: () => push(const NovaAgentConnectPage()),
+          child: const Text('Kết nối AI Agent'),
+        ),
+      );
+    }
     if (!configured) {
       return EmptyView(
         padding: _emptyPadding,
