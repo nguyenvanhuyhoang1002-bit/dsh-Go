@@ -36,6 +36,7 @@ import '../common/overview_card.dart';
 import '../common/search_capsule.dart';
 import '../common/status_chip.dart';
 import '../engine/engine_screen.dart';
+import '../local_ai/local_ai_page.dart';
 import '../engine/engine_status.dart';
 import '../engine_settings/engine_settings_hub.dart';
 import '../engine_settings/web_search_page.dart';
@@ -185,6 +186,13 @@ class SettingsScreen extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubGroupAi,
           children: [
+            SettingsTile(
+              icon: AppIcons.robot,
+              tint: SettingsHues.ai,
+              title: l10n.localAiTitle,
+              subtitle: l10n.localAiSubtitle,
+              onTap: () => _push(context, const LocalAiPage()),
+            ),
             SettingsTile(
               icon: AppIcons.providers,
               tint: SettingsHues.ai,

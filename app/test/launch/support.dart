@@ -56,7 +56,7 @@ class FakeLaunchChannel extends LaunchChannel {
 }
 
 /// The 桌面图标 a launcher entry shows (mist, night, frost, ink), straight from res: its
-/// background layer's gradient under its xxxhdpi foreground, cut to a circle, [px] square, as
+/// background layer's gradient under its shared rabbit foreground, cut to a circle, [px] square, as
 /// the splash draws it on a Pixel. Call inside `tester.runAsync`.
 Future<ui.Image> shippedIcon(int px, {String variant = 'mist'}) async {
   final suffix = variant == 'mist' ? '' : '_$variant';
@@ -65,7 +65,7 @@ Future<ui.Image> shippedIcon(int px, {String variant = 'mist'}) async {
     for (final m in RegExp(r'android:color="#([0-9A-Fa-f]{8})"').allMatches(xml))
       Color(int.parse(m.group(1)!, radix: 16)),
   ];
-  final bytes = File('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher${suffix}_foreground.png').readAsBytesSync();
+  final bytes = File('android/app/src/main/res/drawable-nodpi/nova_mascot_foreground.webp').readAsBytesSync();
   final codec = await ui.instantiateImageCodec(bytes);
   final foreground = (await codec.getNextFrame()).image;
   final recorder = ui.PictureRecorder();

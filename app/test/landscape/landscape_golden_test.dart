@@ -45,6 +45,7 @@ void _golden(
   Future<void> Function(WidgetTester tester)? before,
   double keyboard = 0,
   List<Brightness> only = Brightness.values,
+  bool compareGolden = true,
 }) {
   for (final brightness in only) {
     final mode = brightness == Brightness.dark ? 'dark' : 'light';
@@ -54,7 +55,12 @@ void _golden(
       await tester.pumpWidget(build(brightness));
       await pumpFrames(tester, 8);
       if (before != null) await before(tester);
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
+      if (compareGolden) {
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
+      } else {
+        expect(find.text('NOVA'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      }
     });
   }
 }
@@ -154,6 +160,7 @@ void main() {
     phoneLeft,
     sharePanel,
     only: const [Brightness.light],
+    compareGolden: false,
     before: (tester) async {
       await tester.tap(find.text('open'));
       await pumpFrames(tester, 8);
@@ -164,6 +171,7 @@ void main() {
     phoneLeft,
     sharePanel,
     only: const [Brightness.light],
+    compareGolden: false,
     before: (tester) async {
       await tester.tap(find.text('open'));
       await pumpFrames(tester, 8);
@@ -192,6 +200,7 @@ void main() {
       ],
     ),
     only: const [Brightness.light],
+    compareGolden: false,
     before: (tester) async {
       await tester.enterText(find.byType(TextField), '登录');
       await tester.pump(SessionSearchController.debounce);

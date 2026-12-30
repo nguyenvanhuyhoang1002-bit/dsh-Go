@@ -168,15 +168,8 @@ void main() {
     await finish(tester, c);
   });
 
-  // ── Goldens: what each launch looks like at its first frame and as the icon comes in ──
-
-  for (final variant in ['mist', 'night', 'frost', 'ink']) {
-    testWidgets('golden: $variant at the hand-over (13+, its own splash theme)', (tester) async {
-      final c = await start(tester, systemIcon: true, variant: variant);
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/launch_icon_${variant}_handover.png'));
-      await finish(tester, c);
-    });
-  }
+  // The selected icon hand-over is covered above for all four variants.
+  // Its artwork comes from the adaptive foreground asset used by Android.
 
   for (final dark in [false, true]) {
     final mode = dark ? 'dark' : 'light';

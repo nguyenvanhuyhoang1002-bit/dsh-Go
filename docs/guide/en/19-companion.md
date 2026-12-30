@@ -39,7 +39,7 @@ Android-only capabilities:
 
 - **Watch the screen with me**: turn on under **Her** so she follows your screen and remarks on interesting moments (screenshots and raw screen text are never saved; falls back to text when vision is unavailable). Turn on **Remember what you watch together** to keep screen remarks in long-term memory.
 - App notices: after granting Android notification access, choose per-app alerts or recent-memory summaries (off with an empty list by default). Selected excerpts go to her configured model and count toward usage; raw text is never persisted, watching pauses on the lock screen, and recent memories fade after 7 days (deletable under **Memories**). Reply drafts always require your full review and phone-control confirmation before sending.
-- **System digital assistant**: under **Her**, open **System digital assistant** → **Choose the default assistant** and pick "DSH Go Companion" so your system assistant gesture opens the room listening. Optionally enable **Include page text on wake** and **Allow calendar access** (results go to her active model; revocable anytime in Android permissions).
+- **NOVA system assistant**: under **Her**, open **NOVA system assistant** → **Choose NOVA as your default assistant** and pick "NOVA" so your system assistant gesture opens the room listening. Optionally enable **Include screen text when opened** and **Allow calendar access** (results go to her active model; revocable anytime in Android permissions). This build supports the assistant gesture or key, not the “Hey NOVA” wake phrase.
 
 ## Porch: pairing, visits and postcards
 

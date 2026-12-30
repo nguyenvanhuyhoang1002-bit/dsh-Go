@@ -34,16 +34,14 @@ import 'network_details_sheet.dart';
 import 'pairing_page.dart';
 import 'relay_credit.dart';
 import 'relay_login_sheet.dart';
-import 'ssh_host_form.dart';
 import 'session_backup_page.dart';
 
 /// 远程主机 (a list page): the computers and servers this phone can drive.
 ///
 /// From the top: the DSH Remote account (李国宝's ds-harness-remote,
 /// end-to-end encrypted relay, no network setup) — who is signed in, or the
-/// way to sign in; the host in use; the account's hosts; SSH hosts
-/// (self-contained: dsh-app starts `dsh web` over SSH and tunnels to it);
-/// then the connection settings and the rest. Picking a host makes it the
+/// way to sign in; the host in use; the account's hosts; then connection
+/// settings and the rest. NOVA's local AI is available from Settings → AI. Picking a host makes it the
 /// active one; the chat and the session list follow. A host's DSH Web opens
 /// from 网页版, as on every host (dsh_web_launcher.dart).
 class RemoteScreen extends ConsumerStatefulWidget {
@@ -54,6 +52,8 @@ class RemoteScreen extends ConsumerStatefulWidget {
 }
 
 class _RemoteScreenState extends ConsumerState<RemoteScreen> {
+  void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
   @override
   void initState() {
     super.initState();
@@ -181,26 +181,13 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
     }
   }
 
-  /// A host added while this phone has nothing to run on (no runtime, first
-  /// run) is the one to use: take it at once instead of a second tap.
-  Future<void> _addSsh() async {
-    final saved = await Navigator.of(context)
-        .push<SshHostConfig>(MaterialPageRoute(builder: (_) => const SshHostFormPage()));
-    if (saved == null || !mounted) return;
-    final nothingHere = ref.read(localRuntimeProvider).status.runtimeMissing;
-    if (nothingHere && ref.read(activeHostProvider).isLocal) await _use(HostRef.ssh(saved.id));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
-    final readFailed = ref.watch(hostsProvider.select((s) => s.readError != null));
     final active = ref.watch(activeHostProvider);
     final (signedIn, refreshing) = ref.watch(
       relayAccountProvider.select((a) => (a.value?.signedIn ?? false, a.value?.refreshing ?? false)),
     );
-    void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     return AppPage.list(
       title: l10n.commonRemoteHost,
       subtitle: Text(l10n.remoteHostsIntro),
@@ -236,38 +223,10 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           ),
         _ComputersSection(onUse: (h) => unawaited(_use(h))),
         SettingsSection(
-          title: l10n.remoteSshHosts,
-          footer: Text(l10n.remoteSshRequirements),
-          children: [
-            if (readFailed)
-              SettingsTile(
-                key: const ValueKey('retry-ssh-host-list'),
-                icon: AppIcons.refresh,
-                title: l10n.commonRetry,
-                subtitle: l10n.commonFailedTryAgain,
-                onTap: () => unawaited(ref.read(hostsProvider.notifier).ready),
-              ),
-            for (final h in ssh)
-              _SshRow(
-                config: h,
-                active: active == HostRef.ssh(h.id),
-                onTap: () => unawaited(_use(HostRef.ssh(h.id))),
-                onEdit: () => push(SshHostFormPage(existing: h)),
-              ),
-            SettingsTile(
-              icon: AppIcons.add,
-              tinted: false,
-              spot: Spots.addSshHost,
-              subtitle: ssh.isEmpty ? l10n.remoteSshDirect : null,
-              onTap: () => unawaited(_addSsh()),
-            ),
-          ],
-        ),
-        SettingsSection(
           title: l10n.remoteConnectionSettings,
           children: [
             // Only meaningful once there is a host to come back to.
-            if (ssh.isNotEmpty || signedIn)
+            if (signedIn)
               SettingsSwitchTile(
                 key: const ValueKey('remote-auto-connect'),
                 spot: Spots.remoteAutoConnect,
@@ -422,7 +381,6 @@ class _ActiveCard extends ConsumerWidget {
     // Errors a retry can't fix go to the host's settings (SSH) or the trust
     // check (relay or merged computer fallback) instead.
     final needsLogin = active.kind == HostKind.relay && error?.kind == HostLinkErrorKind.notLoggedIn;
-    final needsSettings = ssh != null && error != null && !error.retryable;
     final needsRelayTrust =
         active.kind == HostKind.relay &&
         (error?.kind == HostLinkErrorKind.hostKeyMismatch || error?.kind == HostLinkErrorKind.hostKeyUnverified);
@@ -489,13 +447,6 @@ class _ActiveCard extends ConsumerWidget {
                           await ref.read(relayAccountProvider.notifier).login();
                           if (context.mounted && (ref.read(relayAccountProvider).value?.signedIn ?? false)) reconnect();
                         },
-                      )
-                    : needsSettings
-                    ? (
-                        l10n.remoteHostSettings,
-                        () =>
-                            Navigator.of(context)
-                                .push(MaterialPageRoute<void>(builder: (_) => SshHostFormPage(existing: ssh))),
                       )
                     : needsTrust
                     ? (
@@ -908,43 +859,6 @@ class _EditComputerDialogState extends State<_EditComputerDialog> {
           child: Text(l10n.commonSave),
         ),
       ],
-    );
-  }
-}
-
-class _SshRow extends ConsumerWidget {
-  const _SshRow({required this.config, required this.active, required this.onTap, required this.onEdit});
-
-  final SshHostConfig config;
-  final bool active;
-  final VoidCallback onTap;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final view = active ? watchHostStatus(ref, HostRef.ssh(config.id)) : null;
-    final subtitle = [
-      config.address,
-      if (config.dshMode == SshDshMode.none) l10n.remoteAgentsOnly,
-      if (config.joinHive) l10n.hiveTitle,
-    ].join(' · ');
-    return Semantics(
-      selected: active,
-      inMutuallyExclusiveGroup: true,
-      child: SettingsTile(
-        icon: hostKindIcon(HostKind.ssh),
-        tinted: false,
-        title: config.name,
-        subtitle: subtitle,
-        onTap: onTap,
-        value: view == null ? null : _HostState(view),
-        trailing: _EdgeIconButton(
-          icon: const Icon(AppIcons.configure, size: 20),
-          tooltip: l10n.commonEdit,
-          onPressed: onEdit,
-        ),
-      ),
     );
   }
 }

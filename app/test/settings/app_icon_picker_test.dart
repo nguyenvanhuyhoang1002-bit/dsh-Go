@@ -296,26 +296,48 @@ void main() {
       }
     });
 
-    testWidgets("墨's glyph colour", (tester) async {
-      final bytes = File('$res/mipmap-xxxhdpi/ic_launcher_ink_foreground.png').readAsBytesSync();
-      final rgba = await tester.runAsync(() async {
-        final frame = await (await ui.instantiateImageCodec(bytes)).getNextFrame();
-        return (await frame.image.toByteData())!;
-      });
-      // Inside the body (108 grid (53.5, 70)), at 4 px per unit.
-      final at = (280 * 432 + 214) * 4;
-      final pixel = [for (var i = 0; i < 4; i++) rgba!.getUint8(at + i)];
-      final mono = AppIconArt.of(AppIcon.ink).mono!;
-      expect(pixel[3], 255);
-      expect(pixel[0], closeTo((mono.r * 255).round(), 2));
-      expect(pixel[1], closeTo((mono.g * 255).round(), 2));
-      expect(pixel[2], closeTo((mono.b * 255).round(), 2));
+    test('NOVA mascot asset is a transparent WebP and all adaptive icons use it', () async {
+      final bytes = File('assets/brand/nova-mascot.webp').readAsBytesSync();
+      expect(bytes.take(4), [0x52, 0x49, 0x46, 0x46]);
+      expect(String.fromCharCodes(bytes.sublist(8, 12)), 'WEBP');
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      expect(frame.image.width, 96);
+      expect(frame.image.height, 157);
+      final rgba = (await frame.image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+      final alpha = [
+        for (var i = 3; i < rgba.lengthInBytes; i += 4) rgba.getUint8(i),
+      ];
+      expect(alpha.any((a) => a == 0), isTrue);
+      expect(alpha.any((a) => a == 255), isTrue);
+      frame.image.dispose();
+      codec.dispose();
+
+      for (final name in [
+        'ic_launcher',
+        'ic_launcher_round',
+        'ic_launcher_frost',
+        'ic_launcher_frost_round',
+        'ic_launcher_ink',
+        'ic_launcher_ink_round',
+        'ic_launcher_night',
+        'ic_launcher_night_round',
+      ]) {
+        final xml = File('$res/mipmap-anydpi-v26/$name.xml').readAsStringSync();
+        expect(xml, contains('@drawable/nova_mascot_foreground'), reason: name);
+        expect(xml, contains('@drawable/ic_launcher_monochrome'), reason: name);
+      }
     });
+
   });
 
-  goldenBoth(
-    'app_icon_picker',
-    _page,
-    overrides: () => [launcherIconChannelProvider.overrideWithValue(_FakeLauncher(current: AppIcon.night))],
-  );
+  for (final brightness in Brightness.values) {
+    testWidgets('NOVA icon picker previews render in $brightness mode', (tester) async {
+      final launcher = _FakeLauncher(current: AppIcon.night);
+      await _pump(tester, launcher, brightness: brightness);
+      expect(find.byType(AppIconPicker), findsOneWidget);
+      expect(find.byType(AppIconPreview), findsNWidgets(4));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

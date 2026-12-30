@@ -1,0 +1,62 @@
+{
+  "localAiTitle": "AI on this phone",
+  "localAiSubtitle": "Download a model once, then chat with NOVA directly on this device.",
+  "localAiModelName": "Qwen3 0.6B (Q8_0)",
+  "localAiModelDetails": "639 MB · Apache 2.0 · Vietnamese support",
+  "localAiDownload": "Download AI model",
+  "localAiDownloading": "Downloading model…",
+  "localAiDownloadProgress": "Downloaded {percent}%",
+  "localAiDownloaded": "Model downloaded",
+  "localAiLoad": "Load model on this phone",
+  "localAiLoading": "Loading model into memory…",
+  "localAiReady": "Ready · responses are generated on this phone",
+  "localAiOfflineNote": "The first download needs Internet (639 MB). After that, inference runs locally; chat messages are not sent to an AI provider.",
+  "localAiDeviceNote": "Requires Android 8.0 or newer. The model uses device memory and may respond slowly on phones with limited RAM.",
+  "localAiUnsupported": "This local model runner is available on supported ARM64 Android devices in this build.",
+  "localAiNoModel": "No model is downloaded yet.",
+  "localAiInputHint": "Message NOVA…",
+  "localAiSend": "Send",
+  "localAiStop": "Stop",
+  "localAiWelcome": "Hello! I’m NOVA. Once the model is loaded, this chat runs directly on your phone.",
+  "localAiThinking": "NOVA is thinking…",
+  "localAiLoadFailed": "Could not load the model: {error}",
+  "localAiGenerationFailed": "Could not generate a response: {error}",
+  "localAiDownloadFailed": "Could not download the model: {error}",
+  "localAiDelete": "Delete model",
+  "localAiDeleteTitle": "Delete the downloaded model?",
+  "localAiDeleteBody": "This removes the model file from NOVA’s private storage. Download it again to use local AI.",
+  "localAiClearChat": "Clear chat",
+  "localAiConfirmClearTitle": "Clear this chat?",
+  "localAiConfirmClearBody": "The conversation currently shown on this screen will be removed.",
+  "localAiDownloadCanceled": "Download canceled.",
+  "localAiStorageNote": "The model is stored in NOVA’s private app storage.",
+  "localAiChecking": "Checking for a downloaded model…",
+  "@localAiDownloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiGenerationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

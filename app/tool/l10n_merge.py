@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Merges the per-area ARB parts and regenerates the L10n class.
 
-  lib/l10n/parts/<area>_{zh,en,ja,ru,es,ko}.arb
-      -> lib/l10n/app_zh.arb (template) + app_{en,ja,ru,es,ko}.arb
+  lib/l10n/parts/<area>_{zh,en,ja,ru,es,ko,vi}.arb
+      -> lib/l10n/app_zh.arb (template) + app_{en,ja,ru,es,ko,vi}.arb
       -> flutter gen-l10n -> lib/l10n/gen/
 
 Checks, all fatal (exit 1, nothing written):
@@ -21,10 +21,10 @@ Usage: tool/l10n_merge.py [--check] [--no-gen] [--part AREA] [--locale LOCALE ..
   --part AREA  validate only AREA in every selected locale (implies --check);
                keys clashing with other parts are still reported
   --locale     opt in to an additional complete static locale, e.g. --locale fr;
-               repeat for more locales. zh/en/ja/ru/es/ko are always required.
+               repeat for more locales. zh/en/ja/ru/es/ko/vi are always required; missing vi areas use English fallback.
 
-Unselected locale fragments are not loaded. Partial drafts never become a
-supported language by file discovery. Extra root-directory *.arb files are refused
+Unselected locale fragments are not loaded. Missing Vietnamese area files use the
+matching English area; a new partial draft never becomes a supported language by discovery. Extra root-directory *.arb files are refused
 by a full check/build because Flutter would otherwise discover them implicitly.
 """
 from __future__ import annotations
@@ -41,7 +41,7 @@ from collections import OrderedDict
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L10N = os.path.join(APP, 'lib', 'l10n')
 PARTS = os.path.join(L10N, 'parts')
-LANGS = ('zh', 'en', 'ja', 'ru', 'es', 'ko')
+LANGS = ('zh', 'en', 'ja', 'ru', 'es', 'ko', 'vi')
 KEY_RE = re.compile(r'^[a-z][a-zA-Z0-9]*$')
 IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
 PLURAL_CASES = frozenset(('zero', 'one', 'two', 'few', 'many', 'other'))
@@ -225,8 +225,19 @@ def main(argv):
         for lang in langs:
             p = os.path.join(PARTS, f'{area}_{lang}.arb')
             if not os.path.exists(p):
-                errors.append(f'{area}: missing {area}_{lang}.arb')
-                data[lang] = OrderedDict()
+                if lang == 'vi':
+                    # Vietnamese is a supported locale. Translate area files gradually;
+                    # untouched areas use the matching English catalog instead of blanks.
+                    fallback = os.path.join(PARTS, f'{area}_en.arb')
+                    if os.path.exists(fallback):
+                        data[lang] = load(fallback)
+                        data[lang].pop('@@locale', None)
+                    else:
+                        errors.append(f'{area}: missing {area}_vi.arb and English fallback')
+                        data[lang] = OrderedDict()
+                else:
+                    errors.append(f'{area}: missing {area}_{lang}.arb')
+                    data[lang] = OrderedDict()
                 continue
             data[lang] = load(p)
             errors += [f'{area}: {e}' for e in metadata_errors(data[lang], lang)]

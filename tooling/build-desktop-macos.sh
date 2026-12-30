@@ -20,6 +20,9 @@ readonly NODE_SHA256_x64="c31d8e8e0312aa534472f9bbc08745cc00df11ec32038a29a52c34
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP="$ROOT/app"
+
+# Generate merged locale getters before compiling every desktop target.
+(cd "$APP" && python3 tool/l10n_merge.py --no-gen && flutter gen-l10n)
 BUILT="$APP/build/macos/Build/Products/Release/DSH Go.app"
 
 usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }

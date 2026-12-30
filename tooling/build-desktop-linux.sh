@@ -38,6 +38,9 @@ readonly BUNDLED_SYSTEM_LIBS=(
 
 ROOT=$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 APP="$ROOT/app"
+
+# Generate merged locale getters before compiling every desktop target.
+(cd "$APP" && python3 tool/l10n_merge.py --no-gen && flutter gen-l10n)
 RELEASE_DIR="$APP/build/linux/x64/release/bundle"
 
 usage() { sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
