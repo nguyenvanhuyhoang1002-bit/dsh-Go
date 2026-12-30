@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 
 import '../../state/app_info.dart';
 import '../theme/motion.dart';
@@ -17,6 +16,7 @@ class NovaMascotMotion extends StatefulWidget {
     required this.height,
     this.width,
     this.mood = NovaMascotMood.idle,
+    this.flip = false,
     this.paused = false,
     this.onShown,
     this.excludeFromSemantics = false,
@@ -30,6 +30,9 @@ class NovaMascotMotion extends StatefulWidget {
   final double? width;
 
   final NovaMascotMood mood;
+
+  /// Mirrors the artwork while the mascot walks to the left.
+  final bool flip;
 
   /// Pauses both the GIF and the state motion without removing the mascot.
   final bool paused;
@@ -195,7 +198,10 @@ class NovaMascotMotionState extends State<NovaMascotMotion> with WidgetsBindingO
               child: Transform.scale(
                 scale: pose.scale,
                 alignment: Alignment.bottomCenter,
-                child: child,
+                child: Transform.flip(
+                  flipX: widget.flip,
+                  child: child,
+                ),
               ),
             ),
           );

@@ -19,7 +19,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/platform.dart';
 import '../../feel/feel.dart';
 import '../../pets/pet_mood.dart';
 import '../../pets/pet_overlay_bridge.dart';
@@ -40,6 +39,7 @@ import '../theme/theme.dart';
 import 'pet_bubble.dart';
 import 'pet_menu.dart';
 import 'pet_perch.dart';
+import 'pet_sprite.dart' show petScale;
 import '../shell/nova_mascot_motion.dart';
 
 NovaMascotMood _novaMascotMoodFor(PetStateName state) => switch (state) {
@@ -1065,6 +1065,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
         ? (pack.reaction('drag') ?? pack.animFor(pet.state, tier: pet.tier))
         : _reaction ?? (_walking ? pack.roam : null) ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
     _anim = anim;
+    final flip = _walking && pack.mirrorWalking(right: _walkRight);
     // The artwork is now NOVA's full rabbit image rather than a DSH pet sprite.
     // Its full viewport is the touch target, ending at the same perch baseline.
     final hitRect = Rect.fromLTRB(0, 0, canvas.width, math.min(canvas.height, pack.baseline * s));
@@ -1117,6 +1118,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
                         width: canvas.width,
                         height: math.min(canvas.height, pack.baseline * s),
                         mood: _dragging || _reaction != null ? NovaMascotMood.greeting : _novaMascotMoodFor(pet.state),
+                        flip: flip,
                         paused: pauseSprite,
                         excludeFromSemantics: true,
                         onShown: () {
