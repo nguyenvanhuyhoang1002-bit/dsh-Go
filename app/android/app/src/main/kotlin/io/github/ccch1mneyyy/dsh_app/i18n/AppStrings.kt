@@ -10,7 +10,7 @@ import java.util.Locale
  * Native text in the language the app shows (设置 → 语言), not the system's.
  *
  * The Flutter side stores the choice in SharedPreferences as `app_language`
- * (`system` / `zh` / `en` / `ja` / `ru` / `es` / `ko`, lib/state/locale_state.dart);
+ * (`system` / `zh` / `en` / `ja` / `ru` / `es` / `ko` / `vi`, lib/state/locale_state.dart);
  * here it is `flutter.app_language` in `FlutterSharedPreferences`. `values/` holds
  * English, and `values-{zh,ja,ru,es,ko}/` hold the localized catalogs, so "follow the
  * system" is plain Android resource resolution with English fallback for unsupported
@@ -31,17 +31,18 @@ object AppStrings {
         "ru" to Locale("ru"),
         "es" to Locale("es"),
         "ko" to Locale.KOREAN,
+        "vi" to Locale("vi"),
     )
 
     @Volatile private var cache: Pair<String, Context>? = null
 
-    /** Normalizes a raw locale tag to one of the 6 supported app language codes, or null. */
+    /** Normalizes a raw locale tag to one of the 7 supported app language codes, or null. */
     fun supportedLanguage(raw: String?): String? {
         val code = raw?.trim()?.lowercase(Locale.ROOT)?.substringBefore('-')?.substringBefore('_') ?: return null
         return code.takeIf { it in LOCALES }
     }
 
-    /** `zh`, `en`, `ja`, `ru`, `es`, `ko`, or null to follow the system. */
+    /** `zh`, `en`, `ja`, `ru`, `es`, `ko`, `vi`, or null to follow the system. */
     fun language(ctx: Context): String? =
         supportedLanguage(
             (ctx.applicationContext ?: ctx)
