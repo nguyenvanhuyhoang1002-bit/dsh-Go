@@ -399,7 +399,7 @@ class _LocalAiPageState extends State<LocalAiPage> {
                   const SizedBox(height: 14),
                   const LinearProgressIndicator(),
                   Text(l10n.localAiChecking),
-                ] else if (!Platform.isAndroid) ...[
+                ] else if (!isAndroid) ...[
                   const SizedBox(height: 14),
                   Text(l10n.localAiUnsupported, style: TextStyle(color: scheme.error)),
                 ] else if (_downloading) ...[

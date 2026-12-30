@@ -76,7 +76,7 @@ void main() {
     });
 
     for (final template in [ShareTemplate.light, ShareTemplate.dark, ShareTemplate.card]) {
-      testWidgets('share card brand line (' + template.name + ')', (tester) async {
+      testWidgets('share card brand line (${template.name})', (tester) async {
         await tester.runAsync(loadGoldenFonts);
         tester.view.devicePixelRatio = 2;
         tester.view.physicalSize = const Size(ShareCard.width * 2, 2400 * 2);
