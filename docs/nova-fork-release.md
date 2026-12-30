@@ -48,3 +48,6 @@ NOVA kiểm tra bản phát hành tại GitHub Releases của Fork. `updateDownl
 - Mục **AI trên điện thoại** dùng llama.cpp thông qua plugin `llama_flutter_android`. Mô hình Qwen3 0.6B Q8_0 được tải theo yêu cầu (khoảng 639 MB) và kiểm tra SHA-256 trước khi được nạp.
 - Sau khi tải mô hình, phần chat cục bộ chạy suy luận trên thiết bị, không cần API key hoặc máy chủ AI bên ngoài. Mã native của plugin hiện chỉ cung cấp ARM64 Android; bản x64 dành cho emulator vẫn đóng gói ứng dụng nhưng không có local inference.
 - Đây là một chat cục bộ gọn nhẹ, chưa thay thế coding agent, các công cụ DSH, điều khiển điện thoại, Companion hoặc đánh thức bằng câu “Hey NOVA”. Hiệu năng phụ thuộc RAM, CPU và nhiệt độ; chưa có xác nhận kiểm thử trên mọi điện thoại.
+
+### Remote screen change
+The Remote screen no longer exposes the **Add SSH host** form, the SSH-host list, or the SSH settings recovery shortcut. Local NOVA AI is opened from Settings → AI. Existing lower-level SSH implementation files and stored data are not deleted.
