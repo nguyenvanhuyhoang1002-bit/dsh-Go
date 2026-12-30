@@ -12,6 +12,7 @@ import 'package:dsh_app/ui/share/share_card.dart';
 import 'package:dsh_app/ui/share/share_content.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart' show ImageAttachment;
+import 'package:flutter/material.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -21,8 +22,6 @@ void expectNOVA(WidgetTester tester) {
   expect(find.text('NOVA'), findsWidgets);
   expect(tester.takeException(), isNull);
 }
-
-const _cardKey = shareCardKey;
 
 void main() {
   for (final template in ShareTemplate.values) {

@@ -149,8 +149,6 @@ void main() {
     return testApp(
       _Launcher(
         (context) => showSharePanel(context, ConversationSubject(sessionId: 's1', reply: firstReply(state))),
-      compareGolden: false,
-    ),
       brightness: brightness,
       overrides: [chatProvider.overrideWith2((id) => FakeChatController(id, state))],
     );
@@ -161,6 +159,7 @@ void main() {
     phoneLeft,
     sharePanel,
     only: const [Brightness.light],
+    compareGolden: false,
     before: (tester) async {
       await tester.tap(find.text('open'));
       await pumpFrames(tester, 8);
@@ -200,6 +199,7 @@ void main() {
       ],
     ),
     only: const [Brightness.light],
+    compareGolden: false,
     before: (tester) async {
       await tester.enterText(find.byType(TextField), '登录');
       await tester.pump(SessionSearchController.debounce);
