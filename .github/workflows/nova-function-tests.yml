@@ -75,6 +75,9 @@ jobs:
           flutter test --no-pub --reporter expanded --concurrency=2 \
             test/shell/root_gate_autostart_test.dart \
             test/shell/brand_mark_test.dart \
+            test/shell/nova_mascot_motion_test.dart \
+            test/pets/pet_stage_test.dart \
+            test/pets/pet_stage_pause_gate_test.dart \
             test/settings/settings_overview_remote_test.dart
 
       - name: Verify Android manifest and launcher resources are present
