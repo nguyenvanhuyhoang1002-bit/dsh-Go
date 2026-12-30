@@ -90,6 +90,19 @@ void main() {
     expect(AppLocale.current, AppLocale.zhCN);
   });
 
+  testWidgets('switching to Vietnamese updates the screen and persists the choice', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await pump(tester);
+
+    await choose(tester, AppLanguage.vi);
+    expect(AppLocale.current, AppLocale.vi);
+    expect(find.text('Tiếng Việt'), findsOneWidget);
+    expect(find.text('ctx Hủy'), findsOneWidget);
+    expect(find.text('plain Hủy'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(AppLanguageController.prefsKey), 'vi');
+  });
+
   testWidgets('switching to Japanese pins ja_JP glyphs and avoids falling back to Chinese', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await pump(tester);
