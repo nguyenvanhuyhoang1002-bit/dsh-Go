@@ -31,6 +31,7 @@ object AppStrings {
         "ru" to Locale("ru"),
         "es" to Locale("es"),
         "ko" to Locale.KOREAN,
+        "vi" to Locale("vi"),
     )
 
     @Volatile private var cache: Pair<String, Context>? = null
@@ -41,7 +42,7 @@ object AppStrings {
         return code.takeIf { it in LOCALES }
     }
 
-    /** `zh`, `en`, `ja`, `ru`, `es`, `ko`, or null to follow the system. */
+    /** `zh`, `en`, `ja`, `ru`, `es`, `ko`, `vi`, or null to follow the system. */
     fun language(ctx: Context): String? =
         supportedLanguage(
             (ctx.applicationContext ?: ctx)
