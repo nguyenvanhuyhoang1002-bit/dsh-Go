@@ -112,7 +112,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/nova-launcher-venv"
           "$RUNNER_TEMP/nova-launcher-venv/bin/python" -m pip install --disable-pip-version-check --quiet Pillow
           "$RUNNER_TEMP/nova-launcher-venv/bin/python" tooling/brand-nova-launcher.py
-          python3 - <<'PY'
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" - <<'PY'
           from pathlib import Path
           from PIL import Image
           res = Path("app/android/app/src/main/res")

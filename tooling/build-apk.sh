@@ -47,6 +47,7 @@ die() { echo "build-apk: $*" >&2; exit 1; }
 
 flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 want_beta=0 side=0 run=0 companion=1 no_companion=0 star=1
 extra=()
+has_extra=0
 while (($#)); do
   case "$1" in
     -f | --flavor) flavor=${2:?--flavor needs a value}; shift 2 ;;
@@ -66,7 +67,11 @@ while (($#)); do
     --no-companion) companion=0 no_companion=1; shift ;;
     --dry-run) dry=1; shift ;;
     -h | --help) usage; exit 0 ;;
-    --) shift; extra=("$@"); break ;;
+    --)
+      shift
+      if (($#)); then extra=("$@"); has_extra=1; fi
+      break
+      ;;
     *) usage >&2; die "unknown option: $1" ;;
   esac
 done
@@ -76,16 +81,18 @@ case "$flavor" in
   all) flavors=(arm64 x64) ;;
   *) die "flavor is arm64, x64 or all: $flavor" ;;
 esac
-for arg in "${extra[@]}"; do
-  case "$arg" in
+if ((has_extra)); then
+  for arg in "${extra[@]}"; do
+    case "$arg" in
     # The selected mode also controls the runtime preflight below.
     --build-number* | --build-name* | --flavor* | --target-platform* | \
     --release | --debug | --profile | --release=* | --debug=* | --profile=* | \
     --no-release | --no-debug | --no-profile)
       die "$arg is set by this script; use its own options" ;;
     --split-per-abi) die "--split-per-abi adds an ABI offset to versionCode; flavors already split by ABI" ;;
-  esac
-done
+    esac
+  done
+fi
 
 # Version name: pubspec's `version:` without the `+N` placeholder.
 if [[ -z $name ]]; then
@@ -145,7 +152,7 @@ for f in "${flavors[@]}"; do
   ((run)) && cmd+=("--dart-define=DSH_UPDATE_CHANNEL=run")
   ((beta)) && cmd+=("--dart-define-from-file=$beta_json")
   ((star_on)) && cmd+=("--dart-define-from-file=../tooling/star-prompt-on.json")
-  cmd+=("${extra[@]}")
+  if ((has_extra)); then cmd+=("${extra[@]}"); fi
   commands+=("$(printf '%q ' "${cmd[@]}")")
 done
 
