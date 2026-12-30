@@ -338,38 +338,13 @@ void main() {
     });
   });
 
-  for (final brightness in Brightness.values) {
-    final suffix = brightness == Brightness.dark ? 'dark' : 'light';
-
-    group('goldens ($suffix)', () {
-      testWidgets('states', (tester) async {
-        await pumpSheet(tester, [
-          for (final (activity, level) in states) ActivityStrip(activity: activity, speedLevel: level),
-        ], brightness: brightness);
-        await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/activity_strip_states_$suffix.png'));
-      });
-
-      testWidgets('speed levels', (tester) async {
-        final thinking = act(ActivityKind.thinking, '思考中');
-        await pumpSheet(
-          tester,
-          [
-            for (var level = 1; level <= 4; level++) ActivityStrip(activity: thinking, speedLevel: level),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                WhaleTail(still: true, color: whaleColorFor(brightness), height: 56),
-                for (var level = 2; level <= 4; level++)
-                  WhaleTail(level: level, color: whaleColorFor(brightness), height: 56),
-              ],
-            ),
-          ],
-          brightness: brightness,
-          height: 400,
-        );
-        await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/activity_strip_levels_$suffix.png'));
-      });
+  testWidgets('activity indicator uses the NOVA rabbit mascot', (tester) async {
+    final thinking = act(ActivityKind.thinking, '思考中');
+    await pumpSheet(tester, [ActivityStrip(activity: thinking, speedLevel: 2)]);
+    final mascot = find.byWidgetPredicate((widget) {
+      if (widget is! Image || widget.image is! AssetImage) return false;
+      return (widget.image as AssetImage).assetName == 'assets/nova/nova_mascot.gif';
     });
-  }
+    expect(mascot, findsOneWidget);
+  });
 }

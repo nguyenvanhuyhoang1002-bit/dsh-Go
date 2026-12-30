@@ -273,16 +273,24 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
 
   @override
   Widget build(BuildContext context) {
-    final size = Size(widget.height * WhaleSprites.aspect, widget.height);
-    final atlas = _atlas;
+    const aspect = 80 / 69;
+    final size = Size(widget.height * aspect, widget.height);
     return ExcludeSemantics(
       child: SizedBox.fromSize(
         size: size,
-        child: atlas == null
-            ? null
-            : CustomPaint(
-                painter: _WhalePainter(atlas: atlas, state: this, repaint: _repaint, color: widget.color),
-              ),
+        child: TickerMode(
+          // The exact user-provided NOVA rabbit animates while the assistant is active.
+          enabled: !widget.still && !_reduced && TickerMode.of(context),
+          child: Image.asset(
+            'assets/nova/nova_mascot.gif',
+            width: size.width,
+            height: size.height,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+            gaplessPlayback: true,
+          ),
+        ),
       ),
     );
   }
