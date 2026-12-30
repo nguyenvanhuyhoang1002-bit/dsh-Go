@@ -364,6 +364,7 @@ class _LocalAiPageState extends State<LocalAiPage> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isAndroid = theme.platform == TargetPlatform.android;
     final progress = _total > 0 ? (_received / _total).clamp(0.0, 1.0).toDouble() : null;
     return AppPage.list(
       title: l10n.localAiTitle,
