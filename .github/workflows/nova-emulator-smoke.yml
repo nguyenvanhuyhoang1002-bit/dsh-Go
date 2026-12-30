@@ -63,7 +63,7 @@ jobs:
             set -euo pipefail
             mkdir -p artifacts/screenshots
             APK="app/build/app/outputs/flutter-apk/app-x64-debug.apk"
-            PACKAGE="io.github.ccch1mneyyy.dsh_app"
+            PACKAGE="com.nova.mobileassistant"
 
             adb install -r "$APK"
             adb shell pm grant "$PACKAGE" android.permission.CAMERA || true
