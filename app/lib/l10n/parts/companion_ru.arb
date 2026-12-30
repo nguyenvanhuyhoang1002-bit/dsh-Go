@@ -18,7 +18,7 @@
   "companionSystemAssistant": "Системный ассистент NOVA",
   "companionAssistantChoose": "Выбрать NOVA ассистентом по умолчанию",
   "companionAssistantChooseHint": "Выберите NOVA ассистентом по умолчанию в настройках Android. Запускайте его жестом или кнопкой ассистента на телефоне. Эта версия не поддерживает голосовую активацию «Hey NOVA».",
-  "companionAssistantSelected": "NOVA уже выбран ассистентом по умолчанию. Нажмите, чтобы переключить его.",
+  "companionAssistantSelected": "NOVA выбран ассистентом по умолчанию. Запускайте его жестом или кнопкой ассистента; эта версия не поддерживает активацию «Hey NOVA».",
   "companionAssistantSettingsMissing": "Не удалось открыть выбор ассистента. Найди «Цифровой ассистент по умолчанию» в системных настройках.",
   "companionAssistantSharePage": "Прикладывать текст экрана при запуске",
   "companionAssistantSharePageHint": "Прикладывается только текст экрана, доступ к которому разрешает Android; перед отправкой его можно удалить.",

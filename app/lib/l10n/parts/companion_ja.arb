@@ -18,7 +18,7 @@
   "companionSystemAssistant": "NOVA システムアシスタント",
   "companionAssistantChoose": "NOVA をデフォルトのアシスタントに設定",
   "companionAssistantChooseHint": "Android の設定で NOVA をデフォルトのアシスタントにすると、スマートフォンのアシスタント操作やボタンで起動できます。現在のバージョンは「Hey NOVA」の音声ウェイクワードに対応していません。",
-  "companionAssistantSelected": "NOVA はデフォルトのアシスタントです。タップするといつでも変更できます。",
+  "companionAssistantSelected": "NOVA はデフォルトのアシスタントです。スマートフォンのアシスタント操作やボタンで起動できます。現在のバージョンは「Hey NOVA」の音声起動に対応していません。",
   "companionAssistantSettingsMissing": "アシスタント選択画面を開けません。システム設定で「デフォルトのデジタルアシスタント」を検索して変更してください。",
   "companionAssistantSharePage": "起動時に画面のテキストを添付",
   "companionAssistantSharePageHint": "Android が共有を許可した画面テキストのみを添付します。送信前に削除できます。",

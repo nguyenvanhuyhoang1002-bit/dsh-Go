@@ -32,7 +32,7 @@
   "companionSystemAssistant": "NOVA 系统数字助理",
   "companionAssistantChoose": "将 NOVA 设为默认数字助理",
   "companionAssistantChooseHint": "在 Android 系统设置中将 NOVA 设为默认助理后，可通过手机的助理手势或按键启动。当前版本不支持“Hey NOVA”语音唤醒。",
-  "companionAssistantSelected": "NOVA 已是默认助理；点此可随时切换。",
+  "companionAssistantSelected": "NOVA 已是默认助理。可通过手机的助理手势或按键启动；当前版本不支持“Hey NOVA”语音唤醒。",
   "companionAssistantSettingsMissing": "打不开助理选择页，去系统设置搜「默认数字助理」就能改。",
   "companionAssistantSharePage": "启动时附带屏幕文字",
   "companionAssistantSharePageHint": "只附带 Android 允许读取的屏幕文字；发送前可以移除。",

@@ -53,7 +53,7 @@
   "companionSystemAssistant": "NOVA system assistant",
   "companionAssistantChoose": "Choose NOVA as your default assistant",
   "companionAssistantChooseHint": "Set NOVA as your default assistant in Android Settings. Open it with your phone’s assistant gesture or key. This version does not support the “Hey NOVA” wake phrase.",
-  "companionAssistantSelected": "NOVA is your default assistant. Tap to switch back anytime.",
+  "companionAssistantSelected": "NOVA is your default assistant. Open it with your phone’s assistant gesture or key; “Hey NOVA” wake-word activation is not available in this build.",
   "companionAssistantSettingsMissing": "Can’t open the assistant picker. Search for “Default digital assistant” in Settings.",
   "companionAssistantSharePage": "Include screen text when opened",
   "companionAssistantSharePageHint": "Only screen text Android exposes is attached to this turn; you can remove it before sending.",
