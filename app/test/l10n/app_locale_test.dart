@@ -24,6 +24,7 @@ void main() {
       expect(AppLocale.resolve(AppLocale.ru, const [Locale('zh', 'CN')]), AppLocale.ru);
       expect(AppLocale.resolve(AppLocale.es, const [Locale('zh', 'CN')]), AppLocale.es);
       expect(AppLocale.resolve(AppLocale.ko, const [Locale('zh', 'CN')]), AppLocale.ko);
+      expect(AppLocale.resolve(AppLocale.vi, const [Locale('zh', 'CN')]), AppLocale.vi);
     });
 
     test('any Chinese system language is Chinese', () {
@@ -41,6 +42,7 @@ void main() {
       expect(AppLocale.resolve(null, const [Locale('ru', 'RU'), Locale('en')]), AppLocale.ru);
       expect(AppLocale.resolve(null, const [Locale('es', 'MX')]), AppLocale.es);
       expect(AppLocale.resolve(null, const [Locale('ko', 'KR')]), AppLocale.ko);
+      expect(AppLocale.resolve(null, const [Locale('vi', 'VN')]), AppLocale.vi);
       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('zh')]), AppLocale.zhCN);
       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('en')]), AppLocale.en);
       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('de')]), AppLocale.en);
@@ -57,6 +59,7 @@ void main() {
       expect(AppLanguage.parse('ru'), AppLanguage.ru);
       expect(AppLanguage.parse('es'), AppLanguage.es);
       expect(AppLanguage.parse('ko'), AppLanguage.ko);
+      expect(AppLanguage.parse('vi'), AppLanguage.vi);
       expect(AppLanguage.parse('fr'), AppLanguage.system);
       expect(AppLanguage.parse(null), AppLanguage.system);
 
@@ -67,6 +70,7 @@ void main() {
       expect(AppLanguage.ru.locale, AppLocale.ru);
       expect(AppLanguage.es.locale, AppLocale.es);
       expect(AppLanguage.ko.locale, AppLocale.ko);
+      expect(AppLanguage.vi.locale, AppLocale.vi);
     });
   });
 
@@ -91,6 +95,11 @@ void main() {
       // Until a locale's ARB is generated, lookup falls back to English rather than Chinese.
       expect(appL10n.commonCancel, isNot('取消'), reason: '$locale');
     }
+
+    AppLocale.use(AppLocale.vi);
+    expect(appL10n.commonCancel, 'Hủy');
+    expect(appL10n.commonNewChat, 'Cuộc trò chuyện mới');
+    expect(AppLocale.current, AppLocale.vi);
 
     AppLocale.use(const Locale('zh'));
     expect(AppLocale.current, AppLocale.zhCN);
