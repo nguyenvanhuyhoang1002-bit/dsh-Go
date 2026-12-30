@@ -19,7 +19,10 @@ void main() {
   test('the NOVA mascot WebP is bundled', () async {
     final data = await rootBundle.load('assets/brand/nova-mascot.webp');
     expect(data.lengthInBytes, greaterThan(1000));
-    expect(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes).take(4), [0x52, 0x49, 0x46, 0x46]);
+    expect(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes).take(4),
+      [0x52, 0x49, 0x46, 0x46],
+    );
   });
 
   testWidgets('mascot sizing and launcher tile geometry', (tester) async {

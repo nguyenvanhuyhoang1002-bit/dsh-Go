@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../theme/app_icons.dart';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -379,7 +380,7 @@ class _LocalAiPageState extends State<LocalAiPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  Icon(Icons.smart_toy_outlined, color: scheme.primary, size: 28),
+                  Icon(AppIcons.robot, color: scheme.primary, size: 28),
                   const SizedBox(width: 12),
                   Expanded(child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,7 +424,7 @@ class _LocalAiPageState extends State<LocalAiPage> {
                 ] else if (_loaded) ...[
                   const SizedBox(height: 14),
                   Row(children: [
-                    Icon(Icons.check_circle, color: scheme.primary, size: 18),
+                    Icon(AppIcons.success, color: scheme.primary, size: 18),
                     const SizedBox(width: 8),
                     Expanded(child: Text(l10n.localAiReady)),
                   ]),
@@ -439,7 +440,7 @@ class _LocalAiPageState extends State<LocalAiPage> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: _load,
-                      icon: const Icon(Icons.memory_outlined),
+                      icon: const Icon(AppIcons.engine),
                       label: Text(l10n.localAiLoad),
                     ),
                   ),
@@ -447,7 +448,7 @@ class _LocalAiPageState extends State<LocalAiPage> {
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(
                       onPressed: _deleteModel,
-                      icon: const Icon(Icons.delete_outline, size: 18),
+                      icon: const Icon(AppIcons.delete, size: 18),
                       label: Text(l10n.localAiDelete),
                     ),
                   ),
@@ -459,7 +460,7 @@ class _LocalAiPageState extends State<LocalAiPage> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: _download,
-                      icon: const Icon(Icons.download_rounded),
+                      icon: const Icon(AppIcons.download),
                       label: Text(l10n.localAiDownload),
                     ),
                   ),
@@ -474,7 +475,7 @@ class _LocalAiPageState extends State<LocalAiPage> {
             Expanded(child: Text(l10n.localAiTitle, style: theme.textTheme.titleMedium)),
             TextButton.icon(
               onPressed: _messages.isEmpty || _generating ? null : _clear,
-              icon: const Icon(Icons.delete_sweep_outlined, size: 18),
+              icon: const Icon(AppIcons.clearAll, size: 18),
               label: Text(l10n.localAiClearChat),
             ),
           ]),
@@ -506,7 +507,7 @@ class _LocalAiPageState extends State<LocalAiPage> {
               IconButton.filled(
                 tooltip: _generating ? l10n.localAiStop : l10n.localAiSend,
                 onPressed: _generating ? _stop : _send,
-                icon: Icon(_generating ? Icons.stop_rounded : Icons.send_rounded),
+                icon: Icon(_generating ? AppIcons.stopGenerating : AppIcons.send),
               ),
             ]),
           )),

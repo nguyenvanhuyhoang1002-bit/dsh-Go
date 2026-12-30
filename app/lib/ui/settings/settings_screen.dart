@@ -187,7 +187,7 @@ class SettingsScreen extends ConsumerWidget {
           title: l10n.hubGroupAi,
           children: [
             SettingsTile(
-              icon: Icons.smart_toy_outlined,
+              icon: AppIcons.robot,
               tint: SettingsHues.ai,
               title: l10n.localAiTitle,
               subtitle: l10n.localAiSubtitle,
