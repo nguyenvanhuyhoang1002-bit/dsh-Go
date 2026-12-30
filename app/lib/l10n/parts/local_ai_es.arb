@@ -1,0 +1,62 @@
+{
+  "localAiTitle": "IA en este teléfono",
+  "localAiSubtitle": "Descarga el modelo una vez y conversa con NOVA directamente en este dispositivo.",
+  "localAiModelName": "Qwen3 0.6B (Q8_0)",
+  "localAiModelDetails": "639 MB · Apache 2.0 · compatible con vietnamita",
+  "localAiDownload": "Descargar modelo de IA",
+  "localAiDownloading": "Descargando el modelo…",
+  "localAiDownloadProgress": "Descargado {percent}%",
+  "localAiDownloaded": "Modelo descargado",
+  "localAiLoad": "Cargar el modelo en este teléfono",
+  "localAiLoading": "Cargando el modelo en la memoria…",
+  "localAiReady": "Listo · las respuestas se generan en este teléfono",
+  "localAiOfflineNote": "La primera descarga necesita Internet (639 MB). Después, la inferencia se ejecuta localmente y los mensajes no se envían a un proveedor de IA.",
+  "localAiDeviceNote": "Requiere Android 8.0 o posterior. El modelo usa la memoria del dispositivo y puede responder lentamente en teléfonos con poca RAM.",
+  "localAiUnsupported": "En esta versión, el modelo local solo funciona en dispositivos Android ARM64 compatibles.",
+  "localAiNoModel": "Todavía no se ha descargado ningún modelo.",
+  "localAiInputHint": "Escribe a NOVA…",
+  "localAiSend": "Enviar",
+  "localAiStop": "Detener",
+  "localAiWelcome": "¡Hola! Soy NOVA. Cuando se cargue el modelo, este chat funcionará directamente en tu teléfono.",
+  "localAiThinking": "NOVA está pensando…",
+  "localAiLoadFailed": "No se pudo cargar el modelo: {error}",
+  "localAiGenerationFailed": "No se pudo generar una respuesta: {error}",
+  "localAiDownloadFailed": "No se pudo descargar el modelo: {error}",
+  "localAiDelete": "Eliminar modelo",
+  "localAiDeleteTitle": "¿Eliminar el modelo descargado?",
+  "localAiDeleteBody": "Se eliminará el archivo del almacenamiento privado de NOVA. Tendrás que descargarlo otra vez para usar la IA local.",
+  "localAiClearChat": "Borrar chat",
+  "localAiConfirmClearTitle": "¿Borrar este chat?",
+  "localAiConfirmClearBody": "Se eliminará la conversación que aparece en esta pantalla.",
+  "localAiDownloadCanceled": "Descarga cancelada.",
+  "localAiStorageNote": "El modelo se guarda en el almacenamiento privado de la aplicación NOVA.",
+  "localAiChecking": "Comprobando el modelo descargado…",
+  "@localAiDownloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiGenerationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

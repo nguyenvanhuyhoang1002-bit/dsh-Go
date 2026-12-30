@@ -1,0 +1,62 @@
+{
+  "localAiTitle": "ИИ на телефоне",
+  "localAiSubtitle": "Скачайте модель один раз и общайтесь с NOVA прямо на этом устройстве.",
+  "localAiModelName": "Qwen3 0.6B (Q8_0)",
+  "localAiModelDetails": "639 МБ · Apache 2.0 · поддержка вьетнамского",
+  "localAiDownload": "Скачать модель ИИ",
+  "localAiDownloading": "Загрузка модели…",
+  "localAiDownloadProgress": "Загружено {percent}%",
+  "localAiDownloaded": "Модель загружена",
+  "localAiLoad": "Загрузить модель на телефон",
+  "localAiLoading": "Загрузка модели в память…",
+  "localAiReady": "Готово · ответы создаются на телефоне",
+  "localAiOfflineNote": "Для первой загрузки нужен Интернет (639 МБ). После загрузки модель работает локально; сообщения чата не отправляются поставщику ИИ.",
+  "localAiDeviceNote": "Требуется Android 8.0 или новее. Модель использует память устройства и может отвечать медленно на телефонах с небольшим объёмом ОЗУ.",
+  "localAiUnsupported": "В этой сборке локальная модель доступна только на поддерживаемых ARM64-устройствах Android.",
+  "localAiNoModel": "Модель ещё не загружена.",
+  "localAiInputHint": "Напишите NOVA…",
+  "localAiSend": "Отправить",
+  "localAiStop": "Остановить",
+  "localAiWelcome": "Здравствуйте! Я NOVA. После загрузки модели этот чат будет работать прямо на телефоне.",
+  "localAiThinking": "NOVA думает…",
+  "localAiLoadFailed": "Не удалось загрузить модель: {error}",
+  "localAiGenerationFailed": "Не удалось создать ответ: {error}",
+  "localAiDownloadFailed": "Не удалось скачать модель: {error}",
+  "localAiDelete": "Удалить модель",
+  "localAiDeleteTitle": "Удалить загруженную модель?",
+  "localAiDeleteBody": "Файл модели будет удалён из приватного хранилища NOVA. Чтобы снова использовать локальный ИИ, потребуется загрузить его заново.",
+  "localAiClearChat": "Очистить чат",
+  "localAiConfirmClearTitle": "Очистить этот чат?",
+  "localAiConfirmClearBody": "Диалог, показанный на этом экране, будет удалён.",
+  "localAiDownloadCanceled": "Загрузка отменена.",
+  "localAiStorageNote": "Модель хранится в приватной памяти приложения NOVA.",
+  "localAiChecking": "Проверка загруженной модели…",
+  "@localAiDownloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiGenerationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

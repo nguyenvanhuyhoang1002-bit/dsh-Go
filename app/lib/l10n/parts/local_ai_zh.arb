@@ -1,0 +1,62 @@
+{
+  "localAiTitle": "手机本地 AI",
+  "localAiSubtitle": "只需下载一次模型，即可直接在本机与 NOVA 对话。",
+  "localAiModelName": "Qwen3 0.6B (Q8_0)",
+  "localAiModelDetails": "639 MB · Apache 2.0 · 支持越南语",
+  "localAiDownload": "下载 AI 模型",
+  "localAiDownloading": "正在下载模型…",
+  "localAiDownloadProgress": "已下载 {percent}%",
+  "localAiDownloaded": "模型已下载",
+  "localAiLoad": "在手机上加载模型",
+  "localAiLoading": "正在将模型载入内存…",
+  "localAiReady": "已就绪 · 回复由本机生成",
+  "localAiOfflineNote": "首次下载需要网络（639 MB）。下载后，模型会在本机运行；聊天消息不会发送给 AI 服务商。",
+  "localAiDeviceNote": "需要 Android 8.0 或更高版本。模型会占用设备内存，内存较小的手机可能响应较慢。",
+  "localAiUnsupported": "此版本仅支持受支持的 ARM64 Android 设备运行本地模型。",
+  "localAiNoModel": "尚未下载模型。",
+  "localAiInputHint": "给 NOVA 发消息…",
+  "localAiSend": "发送",
+  "localAiStop": "停止",
+  "localAiWelcome": "你好！我是 NOVA。加载模型后，此聊天将在你的手机上直接运行。",
+  "localAiThinking": "NOVA 正在思考…",
+  "localAiLoadFailed": "无法加载模型：{error}",
+  "localAiGenerationFailed": "无法生成回复：{error}",
+  "localAiDownloadFailed": "无法下载模型：{error}",
+  "localAiDelete": "删除模型",
+  "localAiDeleteTitle": "删除已下载的模型？",
+  "localAiDeleteBody": "这会从 NOVA 的私有存储中删除模型文件。再次使用本地 AI 前需要重新下载。",
+  "localAiClearChat": "清空聊天",
+  "localAiConfirmClearTitle": "清空此聊天？",
+  "localAiConfirmClearBody": "此页面当前显示的对话将被移除。",
+  "localAiDownloadCanceled": "已取消下载。",
+  "localAiStorageNote": "模型保存在 NOVA 的应用私有存储中。",
+  "localAiChecking": "正在检查已下载的模型…",
+  "@localAiDownloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiGenerationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

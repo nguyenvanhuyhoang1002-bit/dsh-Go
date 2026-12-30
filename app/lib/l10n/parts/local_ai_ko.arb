@@ -1,0 +1,62 @@
+{
+  "localAiTitle": "휴대전화 내 AI",
+  "localAiSubtitle": "모델을 한 번 다운로드하면 이 기기에서 NOVA와 바로 대화할 수 있습니다.",
+  "localAiModelName": "Qwen3 0.6B (Q8_0)",
+  "localAiModelDetails": "639 MB · Apache 2.0 · 베트남어 지원",
+  "localAiDownload": "AI 모델 다운로드",
+  "localAiDownloading": "모델 다운로드 중…",
+  "localAiDownloadProgress": "다운로드 {percent}%",
+  "localAiDownloaded": "모델 다운로드 완료",
+  "localAiLoad": "휴대전화에서 모델 불러오기",
+  "localAiLoading": "메모리에 모델을 불러오는 중…",
+  "localAiReady": "준비 완료 · 이 기기에서 응답 생성",
+  "localAiOfflineNote": "처음 다운로드할 때는 인터넷이 필요합니다(639 MB). 다운로드 후 추론은 기기에서 실행되며 채팅 메시지는 AI 제공업체로 전송되지 않습니다.",
+  "localAiDeviceNote": "Android 8.0 이상이 필요합니다. 모델은 기기 메모리를 사용하므로 RAM이 적은 휴대전화에서는 응답이 느릴 수 있습니다.",
+  "localAiUnsupported": "이 빌드에서는 지원되는 ARM64 Android 기기에서만 로컬 모델을 실행할 수 있습니다.",
+  "localAiNoModel": "아직 모델을 다운로드하지 않았습니다.",
+  "localAiInputHint": "NOVA에게 메시지…",
+  "localAiSend": "보내기",
+  "localAiStop": "중지",
+  "localAiWelcome": "안녕하세요! NOVA입니다. 모델을 불러오면 이 채팅은 휴대전화에서 직접 실행됩니다.",
+  "localAiThinking": "NOVA가 생각 중…",
+  "localAiLoadFailed": "모델을 불러오지 못했습니다: {error}",
+  "localAiGenerationFailed": "응답을 생성하지 못했습니다: {error}",
+  "localAiDownloadFailed": "모델을 다운로드하지 못했습니다: {error}",
+  "localAiDelete": "모델 삭제",
+  "localAiDeleteTitle": "다운로드한 모델을 삭제할까요?",
+  "localAiDeleteBody": "NOVA의 비공개 저장 공간에서 모델 파일을 삭제합니다. 로컬 AI를 다시 사용하려면 재다운로드해야 합니다.",
+  "localAiClearChat": "채팅 지우기",
+  "localAiConfirmClearTitle": "이 채팅을 지울까요?",
+  "localAiConfirmClearBody": "이 화면에 표시된 대화가 삭제됩니다.",
+  "localAiDownloadCanceled": "다운로드가 취소되었습니다.",
+  "localAiStorageNote": "모델은 NOVA의 앱 전용 저장 공간에 보관됩니다.",
+  "localAiChecking": "다운로드된 모델 확인 중…",
+  "@localAiDownloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiGenerationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

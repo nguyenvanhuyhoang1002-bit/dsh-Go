@@ -1,0 +1,62 @@
+{
+  "localAiTitle": "AI trên điện thoại",
+  "localAiSubtitle": "Tải mô hình một lần, sau đó trò chuyện với NOVA trực tiếp trên thiết bị.",
+  "localAiModelName": "Qwen3 0.6B (Q8_0)",
+  "localAiModelDetails": "639 MB · Apache 2.0 · hỗ trợ tiếng Việt",
+  "localAiDownload": "Tải mô hình AI",
+  "localAiDownloading": "Đang tải mô hình…",
+  "localAiDownloadProgress": "Đã tải {percent}%",
+  "localAiDownloaded": "Đã tải mô hình",
+  "localAiLoad": "Khởi chạy AI trên điện thoại",
+  "localAiLoading": "Đang nạp mô hình vào bộ nhớ…",
+  "localAiReady": "Sẵn sàng · phản hồi được tạo ngay trên điện thoại",
+  "localAiOfflineNote": "Lần tải đầu cần Internet (639 MB). Sau đó, mô hình xử lý trực tiếp trên điện thoại; tin nhắn không được gửi đến nhà cung cấp AI.",
+  "localAiDeviceNote": "Cần Android 8.0 trở lên. Mô hình sử dụng bộ nhớ của thiết bị và có thể phản hồi chậm trên điện thoại có RAM hạn chế.",
+  "localAiUnsupported": "Bản này chỉ chạy mô hình cục bộ trên thiết bị Android ARM64 được hỗ trợ.",
+  "localAiNoModel": "Bạn chưa tải mô hình AI.",
+  "localAiInputHint": "Nhắn tin với NOVA…",
+  "localAiSend": "Gửi",
+  "localAiStop": "Dừng",
+  "localAiWelcome": "Xin chào! Mình là NOVA. Sau khi nạp mô hình, cuộc trò chuyện này sẽ chạy trực tiếp trên điện thoại.",
+  "localAiThinking": "NOVA đang suy nghĩ…",
+  "localAiLoadFailed": "Không thể nạp mô hình: {error}",
+  "localAiGenerationFailed": "Không thể tạo câu trả lời: {error}",
+  "localAiDownloadFailed": "Không thể tải mô hình: {error}",
+  "localAiDelete": "Xóa mô hình",
+  "localAiDeleteTitle": "Xóa mô hình đã tải?",
+  "localAiDeleteBody": "Tệp mô hình sẽ bị xóa khỏi vùng lưu trữ riêng của NOVA. Bạn cần tải lại để tiếp tục dùng AI cục bộ.",
+  "localAiClearChat": "Xóa cuộc trò chuyện",
+  "localAiConfirmClearTitle": "Xóa cuộc trò chuyện này?",
+  "localAiConfirmClearBody": "Nội dung đang hiển thị trên trang này sẽ bị xóa.",
+  "localAiDownloadCanceled": "Đã hủy tải mô hình.",
+  "localAiStorageNote": "Mô hình được lưu trong vùng dữ liệu riêng của NOVA.",
+  "localAiChecking": "Đang kiểm tra mô hình đã tải…",
+  "@localAiDownloadProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiGenerationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@localAiDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}
