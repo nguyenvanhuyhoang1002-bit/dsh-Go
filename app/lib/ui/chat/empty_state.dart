@@ -17,7 +17,8 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'empty_actions.dart';
 import 'widgets/stream_row.dart' show StreamChevron;
-import 'widgets/whale_tail.dart';
+import '../shell/brand_mark.dart';
+import '../shell/nova_mascot_motion.dart';
 
 /// 一条建议:一枚带色底的线性小图标 + 标题 + 一行说明,点了把 [prompt] 填进输入条
 /// 或执行自定义 [onTap]（ui.json / 插件 starter）。
@@ -252,7 +253,7 @@ class ChatEmptyState extends StatelessWidget {
 
   /// Another page's own head (an external agent's mark) in place of the
   /// theme's: shown whatever the theme's hero style, and kept while the pet
-  /// is drawn. Null: the theme's whale tail, badge or glyph.
+  /// is drawn. Null: the theme's NOVA mascot, badge or glyph.
   final Widget? hero;
 
   /// In place of the greeting (an agent's name).
@@ -514,7 +515,7 @@ class ChatEmptyState extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.all((compact ? 8 : 10) * scale),
-              child: WhaleTail(still: true, height: (compact ? 20 : 26) * scale, color: scheme.primary),
+              child: BrandMark(size: (compact ? 20 : 26) * scale),
             ),
           );
     final glyph = emptySpec.heroGlyph;
@@ -522,12 +523,10 @@ class ChatEmptyState extends StatelessWidget {
     TextStyle glyphStyle(double size, Color color) =>
         theme.textTheme.displaySmall!.copyWith(fontSize: size * scale, height: 1.1, color: color);
     return switch (emptySpec.heroStyle) {
-      ThemeHeroStyle.whale => WhaleTail(
-        // NOVA's rabbit is the main chat companion, not a corner-only brand mark.
-        // Keep it prominent on phones and let its idle poses animate in the chat home.
-        still: false,
+      ThemeHeroStyle.whale => NovaMascotMotion(
+        // The original rabbit stays unchanged; only its idle motion is animated.
         height: (compact ? 72 : 96) * scale,
-        color: scheme.primary,
+        mood: NovaMascotMood.idle,
       ),
       ThemeHeroStyle.glyph when glyph != null => Text(glyph, style: glyphStyle(compact ? 32 : 40, scheme.primary)),
       ThemeHeroStyle.seal when glyph != null => Transform.rotate(
