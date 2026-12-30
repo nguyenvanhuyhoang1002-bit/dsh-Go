@@ -44,6 +44,12 @@ jobs:
           flutter pub get --enforce-lockfile
           printf '%s\n%s\n' "sdk.dir=$ANDROID_HOME" "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
 
+      - name: Generate NOVA rabbit launcher assets
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet Pillow
+          python3 tooling/brand-nova-launcher.py
+          test -s app/android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome_mask.png
+
       - name: Build emulator APK
         run: |
           tooling/build-apk.sh --debug --no-star --no-companion -f x64 --build-name 2.3.3
