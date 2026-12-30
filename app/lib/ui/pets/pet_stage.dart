@@ -1111,19 +1111,22 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
                   child: SizedBox.fromSize(
                     key: const ValueKey('pet-body'),
                     size: canvas,
-                    child: NovaMascotMotion(
-                      width: canvas.width,
-                      height: canvas.height,
-                      mood: _dragging || _reaction != null ? NovaMascotMood.greeting : _novaMascotMoodFor(pet.state),
-                      paused: pauseSprite,
-                      excludeFromSemantics: true,
-                      onShown: () {
-                        if (_ready) return;
-                        // The rabbit's first real image frame is ready after this frame.
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted && !_ready) setState(() => _ready = true);
-                        });
-                      },
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: NovaMascotMotion(
+                        width: canvas.width,
+                        height: math.min(canvas.height, pack.baseline * s),
+                        mood: _dragging || _reaction != null ? NovaMascotMood.greeting : _novaMascotMoodFor(pet.state),
+                        paused: pauseSprite,
+                        excludeFromSemantics: true,
+                        onShown: () {
+                          if (_ready) return;
+                          // The rabbit's first real image frame is ready after this frame.
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted && !_ready) setState(() => _ready = true);
+                          });
+                        },
+                      ),
                     ),
                   ),
                 ),
