@@ -1,4 +1,5 @@
 name: NOVA Android Emulator Evidence
+# Captures actual Android Emulator frames; artifacts are never synthetic.
 
 on:
   push:
