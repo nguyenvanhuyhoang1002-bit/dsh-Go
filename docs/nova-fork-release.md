@@ -1,0 +1,42 @@
+# NOVA Fork — kiểm thử và phát hành Android
+
+Tài liệu này áp dụng cho Fork `nguyenvanhuyhoang1002-bit/dsh-Go`, không thay thế hướng dẫn phát hành của dự án DSH Go gốc.
+
+## Nhận diện ứng dụng
+
+- Tên hiển thị: **NOVA**.
+- Android application ID: `io.github.nguyenvanhuyhoang1002bit.nova`.
+- Kotlin namespace vẫn là `io.github.ccch1mneyyy.dsh_app` để giữ nguyên các lớp native và imports của nền tảng DSH.
+- NOVA được cài cạnh DSH Go. Dữ liệu ứng dụng và quyền hệ thống của hai package tách biệt.
+
+## Trạng thái tính năng giọng nói
+
+NOVA giữ lại nhập liệu bằng giọng nói và cuộc gọi thoại do người dùng chủ động bắt đầu. Người dùng cũng có thể đặt NOVA làm trợ lý mặc định Android rồi mở bằng thao tác hoặc phím trợ lý của thiết bị.
+
+**Chưa có đánh thức bằng câu “Hey NOVA”.** `VoiceInteractionService` hiện là điểm vào cho phiên trợ lý, chưa tạo `AlwaysOnHotwordDetector` và chưa có sound model được đăng ký cho câu đánh thức. Hotword DSP phụ thuộc phần cứng, SoundTrigger HAL và model đã đăng ký trên thiết bị. Cách thu âm nền bằng phần mềm trong hướng dẫn AOSP dùng quyền hệ thống ẩn, không phải quyền mà ứng dụng tải thông thường có thể tự cấp.
+
+## Kiểm thử và tạo APK
+
+CI nằm trong `.github/workflows/ci.yml` và có trigger cho pull request vào `main`. Nếu PR không xuất hiện check nào, chủ repository cần kiểm tra mục **Settings → Actions → General** để xác nhận GitHub Actions được bật cho Fork.
+
+Máy build cục bộ cần Flutter, Android SDK/NDK và JDK theo cấu hình dự án. Có thể dùng build debug để kiểm tra đóng gói cơ bản:
+
+```sh
+tooling/build-apk.sh --debug
+```
+
+Build release có các yêu cầu bổ sung:
+
+- Runtime bundle tương ứng ABI trong `runtime/out/`.
+- Gói Companion riêng nếu không dùng `--no-companion`.
+- Một signing key do chủ Fork quản lý trong `app/android/key.properties` hoặc cấu hình tương ứng của runner.
+
+Không dùng signing key, beta token, runner hay secrets riêng của DSH Go gốc. APK chỉ có thể cập nhật đè lên bản NOVA trước đó nếu được ký bằng cùng một chứng thư; APK debug và APK release dùng hai khóa khác nhau có thể không cài đè lên nhau.
+
+## Cập nhật trong ứng dụng
+
+NOVA kiểm tra bản phát hành tại GitHub Releases của Fork. `updateDownloadOrigin` hiện để trống, vì Fork chưa có CDN riêng. Trước khi phát hành bản đầu tiên, cần đăng một release công khai kèm APK và manifest `update.json` theo định dạng mà `app/lib/update/` đang đọc. Chưa có release NOVA công khai nên hiện chưa có gói cập nhật để tải.
+
+## GitHub release workflow
+
+`.github/workflows/release-apk.yml` được kế thừa từ upstream và yêu cầu runner tự quản lý có nhãn `dsh-go-release`, cùng signing secrets của runner đó. Fork chưa có runner/secrets này; workflow không tự chạy trên GitHub-hosted runner. Chỉ cấu hình lại workflow sau khi chủ Fork có runner và signing key riêng.

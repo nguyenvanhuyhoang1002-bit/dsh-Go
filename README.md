@@ -1,3 +1,5 @@
+> **NOVA Fork notice:** This repository is an independent NOVA adaptation built on the DSH Go codebase. The Android package ID is `io.github.nguyenvanhuyhoang1002bit.nova`; DSH / DeepSeek Harness attribution is retained. No public NOVA APK release has been published yet. See [NOVA Fork build and release notes](docs/nova-fork-release.md).
+
 <p align="center">
   <b>English</b> · <a href="README.zh.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ru.md">Русский</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a>
 </p>
