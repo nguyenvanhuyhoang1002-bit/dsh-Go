@@ -72,6 +72,20 @@ def main():
             full.convert("RGB").save(folder / f"{name}.png", optimize=True)
             circle.save(folder / f"{name}_round.png", optimize=True)
             foreground.save(folder / f"{name}_foreground.png", optimize=True)
+    # Android 13 themed icons use the same supplied mascot as a single-colour alpha mask.
+    mono_size = 108
+    mono = Image.new("RGBA", (mono_size, mono_size), (0, 0, 0, 0))
+    scale = min(mono_size * .68 / mascot.width, mono_size * .74 / mascot.height)
+    rabbit = mascot.resize((max(1, round(mascot.width * scale)),
+                            max(1, round(mascot.height * scale))),
+                           Image.Resampling.LANCZOS)
+    white = Image.new("RGBA", rabbit.size, (255, 255, 255, 255))
+    white.putalpha(rabbit.getchannel("A"))
+    mono.alpha_composite(white, ((mono_size-rabbit.width)//2,
+                                 (mono_size-rabbit.height)//2))
+    mono_dir = RES / "drawable-nodpi"
+    mono_dir.mkdir(parents=True, exist_ok=True)
+    mono.save(mono_dir / "ic_launcher_monochrome_mask.png", optimize=True)
     print("PASS: all NOVA launcher icons now use the supplied rabbit mascot.")
 
 
