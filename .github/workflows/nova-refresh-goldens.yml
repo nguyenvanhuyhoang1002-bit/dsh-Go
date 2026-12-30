@@ -102,7 +102,7 @@ jobs:
           repo = Path(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip())
           records = subprocess.check_output([
               'git', 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames', '--', 'app/test'
-          ]).split(b'\\0')
+          ]).split(b'\0')
           rendered = []
           for record in records:
               if not record:
@@ -120,7 +120,7 @@ jobs:
           subprocess.run([
               'git', '-c', 'user.name=github-actions[bot]',
               '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
-              'commit', '-m', 'Refresh NOVA UI golden baselines [skip ci]'
+              'commit', '-m', 'Refresh NOVA UI golden baselines'
           ], cwd=repo, check=True)
           subprocess.run(['git', 'push', 'origin', f"HEAD:{os.environ['GITHUB_REF_NAME']}"], cwd=repo, check=True)
           print(f'Committed {len(rendered)} refreshed golden images.')
