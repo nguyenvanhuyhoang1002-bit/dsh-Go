@@ -40,7 +40,7 @@ import '../theme/theme.dart';
 import 'pet_bubble.dart';
 import 'pet_menu.dart';
 import 'pet_perch.dart';
-import 'pet_sprite.dart';
+import '../shell/nova_mascot_motion.dart';
 
 /// Geometry and timing shared with the tests.
 abstract final class PetMetrics {
@@ -1054,40 +1054,14 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
         ? (pack.reaction('drag') ?? pack.animFor(pet.state, tier: pet.tier))
         : _reaction ?? (_walking ? pack.roam : null) ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
     _anim = anim;
-    final flip = _walking && pack.mirrorWalking(right: _walkRight);
-
-    // Only the body takes touches: the animation's hit box, never below the
-    // foot line (the capsule under it keeps its taps).
-    final box = pack.hitBoxFor(anim);
-    final mirrored = flip
-        ? Rect.fromLTRB(2 * pack.anchorX - box.right, box.top, 2 * pack.anchorX - box.left, box.bottom)
-        : box;
-    final hitRect = Rect.fromLTRB(
-      mirrored.left * s,
-      mirrored.top * s,
-      mirrored.right * s,
-      math.min(mirrored.bottom, pack.baseline) * s,
-    );
+    // The artwork is now NOVA's full rabbit image rather than a DSH pet sprite.
+    // Its full viewport is the touch target, ending at the same perch baseline.
+    final hitRect = Rect.fromLTRB(0, 0, canvas.width, math.min(canvas.height, pack.baseline * s));
     final shown = visible && _ready;
     final fadeDuration = AppMotion.of(context, AppMotion.standard);
     // Resume before the first visible fade-in frame; a reversed fade keeps running.
     if (shown) _bodyFullyHidden = false;
     final pauseSprite = !visible && (_bodyFullyHidden || fadeDuration == Duration.zero);
-    // On desktop Skia, stride high-rate ambient idle/sleeping loops to preserve exact
-    // real-time cycle duration without presenting 20 full-window frames per second.
-    final ambientIdle =
-        isDesktop &&
-        !_dragging &&
-        !_walking &&
-        _reaction == null &&
-        _variant == null &&
-        (pet.state == PetStateName.idle || pet.state == PetStateName.sleeping);
-    final spriteMinFrameMs = !ambientIdle
-        ? 0
-        : pet.state == PetStateName.sleeping
-        ? 200
-        : 120;
-
     final body = CompositedTransformFollower(
       link: spot.link,
       showWhenUnlinked: false,
@@ -1126,16 +1100,15 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
                   child: SizedBox.fromSize(
                     key: const ValueKey('pet-body'),
                     size: canvas,
-                    child: PetSprite(
-                      pack: pack,
-                      anim: anim,
-                      scale: s,
-                      flip: flip,
+                    child: NovaMascotMotion(
+                      width: canvas.width,
+                      height: canvas.height,
+                      mood: _dragging || _reaction != null ? NovaMascotMood.greeting : _novaMascotMoodFor(pet.state),
                       paused: pauseSprite,
-                      minFrameMs: spriteMinFrameMs,
+                      excludeFromSemantics: true,
                       onShown: () {
                         if (_ready) return;
-                        // Shown during a frame: ready right after it.
+                        // The rabbit's first real image frame is ready after this frame.
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (mounted && !_ready) setState(() => _ready = true);
                         });
