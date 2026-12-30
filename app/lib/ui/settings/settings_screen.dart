@@ -12,7 +12,11 @@ import 'settings_widgets.dart';
 /// NOVA keeps phone settings intentionally small. Agent pairing is the only
 /// connection workflow; network and credential setup pages are not in the UI.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.initialSection});
+
+  /// Legacy plugin-route hint. NOVA intentionally keeps one safe settings
+  /// surface and does not reopen credential, network or provider forms.
+  final String? initialSection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppPage.list(

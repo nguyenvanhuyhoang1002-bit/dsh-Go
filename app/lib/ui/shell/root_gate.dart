@@ -118,6 +118,10 @@ class RootGate extends ConsumerStatefulWidget {
   @visibleForTesting
   final Widget? home;
 
+  /// Enables the original setup flow only for explicit legacy callers/tests.
+  /// NOVA keeps this false on phones and opens directly into the app.
+  final bool enableOnboarding;
+
   @override
   ConsumerState<RootGate> createState() => _RootGateState();
 }

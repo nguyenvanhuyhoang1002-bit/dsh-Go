@@ -16,6 +16,9 @@ class BrandMark extends StatelessWidget {
   static const aspect = 80 / 69;
   static const visualCentre = Offset(0.5, 0.56);
 
+  /// Keeps existing lockup callers aligned while the mascot artwork is used.
+  static Offset opticalShift(double size) => Offset(0, -size * 0.03);
+
   @override
   Widget build(BuildContext context) {
     final dimensions = tile ? Size.square(size) : Size(size * aspect, size);

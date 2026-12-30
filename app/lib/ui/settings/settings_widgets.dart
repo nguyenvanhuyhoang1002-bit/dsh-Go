@@ -19,6 +19,11 @@ import 'index/spots.dart';
 export 'index/spot_anchor.dart' show SpotAnchor, SpotKey;
 export 'index/spots.dart' show SettingSpot, SettingsIndex, SettingsPageId, Spots;
 
+/// Stable tint slot retained for native settings plug-in rows.
+abstract final class SettingsHues {
+  static const int general = 0;
+}
+
 /// Page-level group spacing: groups sit 24 apart,
 /// flush with the 16 page gutter.
 const kSettingsGroupMargin = EdgeInsets.fromLTRB(16, 0, 16, 24);
