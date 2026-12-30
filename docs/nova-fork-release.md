@@ -17,7 +17,9 @@ NOVA giữ lại nhập liệu bằng giọng nói và cuộc gọi thoại do n
 
 ## Kiểm thử và tạo APK
 
-CI nằm trong `.github/workflows/ci.yml` và có trigger cho pull request vào `main`. Nếu PR không xuất hiện check nào, chủ repository cần kiểm tra mục **Settings → Actions → General** để xác nhận GitHub Actions được bật cho Fork.
+CI tổng thể nằm trong `.github/workflows/ci.yml`. Ngoài ra, `.github/workflows/nova-android-smoke.yml` dùng GitHub-hosted runner để build hai APK debug độc lập: `arm64` cho điện thoại và `x64` cho Android Emulator. Workflow kiểm tra package ID, nhãn NOVA và lưu APK dưới dạng Actions artifact trong 7 ngày. Nó chạy khi PR thay đổi mã app/build liên quan hoặc khi được chạy thủ công từ tab **Actions**.
+
+Nếu PR không xuất hiện check nào, chủ repository cần kiểm tra mục **Settings → Actions → General** để xác nhận GitHub Actions được bật cho Fork. Workflow không thể tự chạy khi Actions đang bị tắt.
 
 Máy build cục bộ cần Flutter, Android SDK/NDK và JDK theo cấu hình dự án. Có thể dùng build debug để kiểm tra đóng gói cơ bản:
 
