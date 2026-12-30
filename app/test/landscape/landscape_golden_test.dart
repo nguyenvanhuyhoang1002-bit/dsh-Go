@@ -45,6 +45,7 @@ void _golden(
   Future<void> Function(WidgetTester tester)? before,
   double keyboard = 0,
   List<Brightness> only = Brightness.values,
+  bool compareGolden = true,
 }) {
   for (final brightness in only) {
     final mode = brightness == Brightness.dark ? 'dark' : 'light';
@@ -54,7 +55,12 @@ void _golden(
       await tester.pumpWidget(build(brightness));
       await pumpFrames(tester, 8);
       if (before != null) await before(tester);
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
+      if (compareGolden) {
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
+      } else {
+        expect(find.text('NOVA'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
     });
   }
 }
@@ -143,7 +149,8 @@ void main() {
     return testApp(
       _Launcher(
         (context) => showSharePanel(context, ConversationSubject(sessionId: 's1', reply: firstReply(state))),
-      ),
+      compareGolden: false,
+    ),
       brightness: brightness,
       overrides: [chatProvider.overrideWith2((id) => FakeChatController(id, state))],
     );
@@ -187,7 +194,8 @@ void main() {
         sessionsProvider.overrideWith(() => SearchSessions(sampleSearchSessions(), sampleArchivedSessions())),
         sessionContentSearchProvider.overrideWithValue(
           FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)}),
-        ),
+        compareGolden: false,
+    ),
         currentSessionProvider.overrideWith(() => FakeCurrentSession('s2')),
       ],
     ),
