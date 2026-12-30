@@ -52,7 +52,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra fonts-noto-color-emoji
           sudo mkdir -p "$DSH_TEST_FONT_DIR"
-          FONT_FILE="$(fc-match -f '%{file}\\n' 'Noto Sans CJK SC' | head -n 1)"
+          FONT_FILE="$(fc-match -f '%{file}' 'Noto Sans CJK SC')"
           test -n "$FONT_FILE"
           test -s "$FONT_FILE"
           echo "Using real Noto CJK font collection: $FONT_FILE"
