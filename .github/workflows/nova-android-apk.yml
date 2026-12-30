@@ -70,7 +70,7 @@ jobs:
           aapt="$build_tools/aapt"
           if [[ ! -x "$aapt" ]]; then aapt="$build_tools/aapt2"; fi
           badging="$("$aapt" dump badging "$APK")"
-          grep -Fq "name='io.github.ccch1mneyyy.dsh_app'" <<<"$badging"
+          grep -Fq "name='com.nova.mobileassistant'" <<<"$badging"
           grep -Fq "application-label:'NOVA'" <<<"$badging"
           mkdir -p dist
           cp "$APK" dist/NOVA-2.3.3-arm64-debug.apk
