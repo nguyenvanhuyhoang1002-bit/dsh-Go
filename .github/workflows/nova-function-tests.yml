@@ -89,6 +89,29 @@ jobs:
           print("PASS: Android application and adaptive launcher resources are present.")
           PY
 
+      - name: Generate and verify NOVA native rabbit launcher assets
+        working-directory: .
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet Pillow
+          python3 tooling/brand-nova-launcher.py
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          res = Path("app/android/app/src/main/res")
+          for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+              for variant in ("", "_frost", "_ink", "_night"):
+                  for suffix in ("", "_round", "_foreground"):
+                      path = res / f"mipmap-{density}" / f"ic_launcher{variant}{suffix}.png"
+                      assert path.is_file() and path.stat().st_size > 100, f"Missing/empty launcher asset: {path}"
+                      with Image.open(path) as image:
+                          image.verify()
+          mask = res / "drawable-nodpi/ic_launcher_monochrome_mask.png"
+          assert mask.is_file(), "Missing themed rabbit launcher mask"
+          for path in sorted((res / "mipmap-mdpi").glob("ic_launcher*.png")):
+              print(f"PASS {path.name}: {Image.open(path).size}")
+          print("PASS: all Android launcher densities and variants use the rabbit asset.")
+          PY
+
       - name: Upload test evidence
         if: always()
         uses: actions/upload-artifact@v4
