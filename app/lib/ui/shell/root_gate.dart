@@ -64,6 +64,42 @@ OnboardingStep? initialOnboardingStep({
   required OnboardingPrefs prefs,
   bool hasCustomProvider = false,
 }) {
+  // The phone's set-up unpacks a Linux guest and asks for a key; a computer has neither, and
+  // its own first run is the desktop app's (docs/design/desktop.md).
+  if (isDesktop) return null;
+  final installedCurrent = status.installedVersion != null && status.installedVersion == status.bundledVersion;
+  final needsRuntime = switch (status.phase) {
+    RuntimePhase.notInstalled || RuntimePhase.installing => true,
+    RuntimePhase.error => !installedCurrent,
+    _ => false,
+  };
+  final freshWelcome =
+      needsRuntime && !prefs.localDeclined && prefs.setupStep == null && runtimeStepAsks(status) && !prefs.welcomeSeen;
+  if (freshWelcome) return OnboardingStep.welcome;
+  if (!prefs.officialChannelsSeen && status.phase != RuntimePhase.installing) {
+    return OnboardingStep.officialChannels;
+  }
+  // Only a first install (nothing older to upgrade) that was not given up for
+  // a remote host.
+  if (prefs.setupStep case final resume?
+      when !prefs.localDeclined && (installedCurrent || status.installedVersion == null)) {
+    final connected = hasApiKey || hasCustomProvider || prefs.keySkipped;
+    return switch (resume) {
+      SetupStep.slim => OnboardingStep.slim,
+      SetupStep.appearance => OnboardingStep.appearance,
+      SetupStep.access => OnboardingStep.access,
+      SetupStep.connect when !connected => OnboardingStep.apiKey,
+      _ => needsRuntime ? OnboardingStep.finishing : null,
+    };
+  }
+  if (needsRuntime) {
+    // An install that was running when the app went away carries on.
+    if (status.phase == RuntimePhase.installing) return OnboardingStep.runtime;
+    // Runs without it (also after leaving a failed upgrade for a remote host).
+    if (prefs.localDeclined) return null;
+    return OnboardingStep.runtime;
+  }
+  if (!hasApiKey && !hasCustomProvider && !prefs.keySkipped) return OnboardingStep.apiKey;
   return null;
 }
 
@@ -76,7 +112,7 @@ bool runtimeStepAsks(RuntimeStatus status) =>
 /// onboarding or the home shell, and auto-starts the local engine once per launch
 /// (设置 › 引擎 › 打开 App 时自动启动).
 class RootGate extends ConsumerStatefulWidget {
-  const RootGate({super.key, this.home});
+  const RootGate({super.key, this.home, this.enableOnboarding = false});
 
   /// Stands in for [ModeHome] (tests).
   @visibleForTesting
@@ -418,7 +454,7 @@ class _RootGateState extends ConsumerState<RootGate> {
     final OnboardingPrefs? onboardingPrefs = !_decided && loaded ? ref.read(onboardingPrefsProvider) : null;
     final pendingStep = _decided
         ? _step
-        : (loaded && !isDesktop
+        : (widget.enableOnboarding && loaded && !isDesktop
               ? () {
                   final settings = ref.read(settingsProvider);
                   return initialOnboardingStep(
