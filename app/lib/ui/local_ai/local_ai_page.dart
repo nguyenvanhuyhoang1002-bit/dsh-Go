@@ -329,11 +329,13 @@ class _LocalAiPageState extends State<LocalAiPage> {
     }
     try {
       if (await _model!.exists()) await _model!.delete();
-      if (mounted) setState(() {
-        _downloaded = false;
-        _messages.clear();
-        _error = null;
-      });
+      if (mounted) {
+        setState(() {
+          _downloaded = false;
+          _messages.clear();
+          _error = null;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = context.l10n.localAiDownloadFailed(e.toString()));
     }

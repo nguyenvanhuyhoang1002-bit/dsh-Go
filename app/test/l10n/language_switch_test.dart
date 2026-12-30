@@ -111,7 +111,6 @@ void main() {
     await pump(tester);
     expect(find.text('ctx Cancel'), findsOneWidget);
   });
-}
 
   testWidgets('switching to Vietnamese changes the whole screen and persists the choice', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -126,3 +125,4 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(AppLanguageController.prefsKey), 'vi');
   });
+}
