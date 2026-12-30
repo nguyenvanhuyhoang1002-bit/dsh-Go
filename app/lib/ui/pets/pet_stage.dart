@@ -1129,7 +1129,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
                         excludeFromSemantics: true,
                         onShown: () {
                           if (_ready) return;
-                          // The rabbit's first real image frame is ready after this frame.
+                          // The rabbit viewport has completed its first layout frame.
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             if (mounted && !_ready) setState(() => _ready = true);
                           });
