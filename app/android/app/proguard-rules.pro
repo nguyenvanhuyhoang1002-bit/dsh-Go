@@ -35,3 +35,9 @@
 -keep class io.github.ccch1mneyyy.dsh_app.phone.skydive.** { *; }
 -keep class org.webrtc.** { *; }
 -dontwarn org.webrtc.**
+
+# llama_flutter_android uses Pigeon callbacks and JNI method names at runtime.
+-keep class com.write4me.llama_flutter_android.** { *; }
+-keepclasseswithmembernames class * {
+    native <methods>;
+}

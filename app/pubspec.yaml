@@ -93,6 +93,11 @@ dependencies:
   # the post HTML reader (dart-lang, BSD-3) and RSA for User API Keys
   # (already pulled in by dartssh2, MIT).
   http: ^1.6.0
+  # llama.cpp-backed local GGUF inference on supported Android ARM64 devices. Pin source revision.
+  llama_flutter_android:
+    git:
+      url: https://github.com/dragneel2074/Llama-Flutter.git
+      ref: b9e660556aef670c187027b15c39271c6be82cc0
   html: ^0.15.6
   pointycastle: ^4.0.0
   # WebRTC DataChannel for DSH Remote's direct (P2P / TURN) path; the transport
