@@ -59,6 +59,10 @@ jobs:
         working-directory: app
         run: python3 tool/l10n_merge.py
 
+      - name: Generate localized Flutter catalogs
+        working-directory: app
+        run: python3 tool/l10n_merge.py
+
       - name: Analyze Dart before packaging
         working-directory: app
         run: flutter analyze --no-pub
