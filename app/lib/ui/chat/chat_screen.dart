@@ -1923,7 +1923,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final localIdle = local && !failureCard
         ? ref.watch(
             localRuntimeProvider.select(
-              (s) => s.status.runtimeMissing
+              (s) => (s.status.phase == RuntimePhase.notInstalled || s.status.runtimeMissing)
                   ? RuntimePhase.notInstalled
                   : s.status.phase == RuntimePhase.installed
                   ? RuntimePhase.installed
@@ -2251,7 +2251,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                   starting: starting,
                                   tidying: tidying,
                                   idle: idle ?? (conn != null && !conn.hasDsh ? _noDshAction(host) : null),
-                                  onReconnect: connAsync.hasError && !connAsync.isLoading && !failureCard
+                                  onReconnect: (!connected && local && idle == null && !failureCard && !starting && !tidying) ||
+                                          (connAsync.hasError && !connAsync.isLoading && !failureCard)
                                       ? _reconnect
                                       : null,
                                   onSuggestion: _onSuggestion,
