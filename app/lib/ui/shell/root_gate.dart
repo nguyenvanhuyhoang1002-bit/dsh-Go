@@ -407,7 +407,7 @@ class _RootGateState extends ConsumerState<RootGate> {
       // "重置运行环境" sends the user back through setup; 「卸载运行环境」
       // (localDeclined) stays home.
       ref.listen(localRuntimeProvider.select((s) => s.status.phase), (prev, next) {
-        if (_decided &&
+        if (widget.enableOnboarding && _decided &&
             _step == null &&
             next == RuntimePhase.notInstalled &&
             prev != RuntimePhase.notInstalled &&
