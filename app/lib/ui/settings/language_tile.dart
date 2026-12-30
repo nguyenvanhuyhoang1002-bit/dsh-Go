@@ -26,6 +26,7 @@ class LanguageSettingsTile extends ConsumerWidget {
     AppLanguage.ru => l10n.localeRu,
     AppLanguage.es => l10n.localeEs,
     AppLanguage.ko => l10n.localeKo,
+    AppLanguage.vi => l10n.localeVi,
   };
 
   @override
