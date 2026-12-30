@@ -46,7 +46,7 @@ class NovaMascotMotion extends StatefulWidget {
   NovaMascotMotionState createState() => NovaMascotMotionState();
 }
 
-class NovaMascotMotionState extends State<NovaMascotMotion> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+class NovaMascotMotionState extends State<NovaMascotMotion> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   late final AnimationController _motion = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2400),
