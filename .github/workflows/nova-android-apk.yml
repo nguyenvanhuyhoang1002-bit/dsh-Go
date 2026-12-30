@@ -51,6 +51,11 @@ jobs:
         working-directory: app
         run: flutter analyze --no-pub
 
+      - name: Generate native NOVA rabbit launcher icons
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet Pillow
+          python3 tooling/brand-nova-launcher.py
+
       - name: Build NOVA debug APK for arm64
         run: tooling/build-apk.sh --debug -f arm64 --no-companion --build-name 2.3.3
 
