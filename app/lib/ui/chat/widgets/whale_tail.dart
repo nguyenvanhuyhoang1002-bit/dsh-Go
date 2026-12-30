@@ -280,7 +280,7 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
         size: size,
         child: TickerMode(
           // The exact user-provided NOVA rabbit animates while the assistant is active.
-          enabled: !widget.still && !_reduced && TickerMode.of(context),
+          enabled: !widget.still && !_reduced && TickerMode.valuesOf(context).enabled,
           child: Image.asset(
             'assets/nova/nova_mascot.gif',
             width: size.width,
@@ -305,51 +305,3 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
   }
 }
 
-class _WhalePainter extends CustomPainter {
-  _WhalePainter({required this.atlas, required this.state, required Listenable repaint, required this.color})
-    : super(repaint: repaint);
-
-  final WhaleAtlas atlas;
-  final WhaleTailState state;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Every layer (two neighbouring frames of each form) is added with its
-    // weight; the weights sum to 1, so overlapping strokes keep full ink.
-    final draws = <(ui.Image, Rect, double)>[];
-    for (final (form, phase, weight) in state._layers()) {
-      final sheet = atlas.sheet(form);
-      if (sheet.frames <= 1) {
-        draws.add((sheet.image, atlas.frameRect(0), weight));
-        continue;
-      }
-      final a = phase.floor() % sheet.frames;
-      final t = phase - phase.floor();
-      draws.add((sheet.image, atlas.frameRect(a), weight * (1 - t)));
-      if (t > 0) {
-        final b = (a + 1) % sheet.frames;
-        draws.add((sheet.image, atlas.frameRect(b), weight * t));
-      }
-    }
-    final dst = Offset.zero & size;
-    final single = draws.length == 1;
-    if (!single) canvas.saveLayer(dst, Paint());
-    for (final (i, (image, src, weight)) in draws.indexed) {
-      if (weight <= 0) continue;
-      canvas.drawImageRect(
-        image,
-        src,
-        dst,
-        Paint()
-          ..filterQuality = FilterQuality.medium
-          ..blendMode = i == 0 ? BlendMode.srcOver : BlendMode.plus
-          ..colorFilter = ColorFilter.mode(color.withValues(alpha: color.a * weight), BlendMode.srcIn),
-      );
-    }
-    if (!single) canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_WhalePainter old) => old.atlas != atlas || old.state != state || old.color != color;
-}

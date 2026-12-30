@@ -5,7 +5,6 @@ import '../remote/nova_agent_connect_page.dart';
 import '../shell/brand_mark.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
-import '../theme/theme.dart';
 import 'language_tile.dart';
 import 'settings_widgets.dart';
 
