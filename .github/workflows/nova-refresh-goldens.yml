@@ -80,6 +80,11 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get --enforce-lockfile
 
+
+      - name: Generate localized Flutter catalogs
+        working-directory: app
+        run: python3 tool/l10n_merge.py
+
       - name: Re-render NOVA branded screens
         id: render
         run: |

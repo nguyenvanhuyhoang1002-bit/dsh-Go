@@ -1,0 +1,9 @@
+<resources>
+    <string name="companion_assistant_label">NOVA</string>
+    <string name="companion_channel">Trợ lý đồng hành</string>
+    <string name="companion_reply">Trả lời</string>
+    <string name="companion_always_here">Luôn ở đây</string>
+    <string name="companion_open_task">Mở tác vụ</string>
+    <string name="companion_you">Bạn</string>
+    <string name="companion_is_here">Trợ lý đang ở đây</string>
+</resources>

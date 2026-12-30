@@ -44,6 +44,11 @@ jobs:
           flutter pub get --enforce-lockfile
           printf '%s\n%s\n' "sdk.dir=$ANDROID_HOME" "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
 
+
+      - name: Generate localized Flutter catalogs
+        working-directory: app
+        run: python3 tool/l10n_merge.py
+
       - name: Generate NOVA rabbit launcher assets
         run: |
           python3 -m pip install --disable-pip-version-check --quiet Pillow
