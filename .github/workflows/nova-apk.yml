@@ -53,7 +53,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get --enforce-lockfile
-          printf 'sdk.dir=%s\\nflutter.sdk=%s\\n' "$ANDROID_HOME" "$FLUTTER_ROOT" > android/local.properties
+          printf '%s\n%s\n' "sdk.dir=$ANDROID_HOME" "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
 
       - name: Analyze Dart before packaging
         working-directory: app
