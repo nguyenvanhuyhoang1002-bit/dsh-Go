@@ -115,6 +115,7 @@ class MergeCliTest(MergeFixture):
         self.write('ru', {'title': 'Заголовок для {name}'})
         self.write('es', {'title': 'Título para {name}'})
         self.write('ko', {'title': '{name} 제목'})
+        self.write('vi', {'title': 'Tiêu đề cho {name}'})
         result = self.run_cli('--no-gen')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         zh, en = [json.loads(output.read_text(encoding='utf-8')) for output in self.outputs[:2]]
@@ -210,6 +211,7 @@ class AdditionalLocaleTest(MergeFixture):
         self.write('ru', {'title': ru})
         self.write('es', {'title': '{n, plural, one{{n} archivo} other{{n} archivos}}'})
         self.write('ko', {'title': '파일 {n}개'})
+        self.write('vi', {'title': '{n} tệp'})
         result = self.run_cli('--no-gen')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads((self.parts.parent / 'app_ru.arb').read_text(encoding='utf-8')),
