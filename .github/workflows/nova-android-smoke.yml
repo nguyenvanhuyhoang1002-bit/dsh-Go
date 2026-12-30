@@ -53,7 +53,7 @@ jobs:
         run: flutter pub get --enforce-lockfile
 
       - name: Build NOVA debug APK
-        run: tooling/build-apk.sh --debug --no-companion --no-star --flavor ${{ matrix.flavor }}
+        run: bash tooling/build-apk.sh --debug --no-companion --no-star --flavor ${{ matrix.flavor }}
 
       - name: Verify package identity and app label
         shell: bash
