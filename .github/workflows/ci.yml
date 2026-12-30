@@ -207,11 +207,12 @@ jobs:
           restore-keys: |
             pub-cache-${{ runner.os }}-${{ runner.arch }}-${{ env.FLUTTER_VERSION }}-
       - run: flutter pub get --enforce-lockfile
-      - name: Analyze, and generated localization matches its source
+      - name: Generate localization, then analyze
         run: |
+          python3 tool/l10n_merge.py --no-gen
+          flutter gen-l10n
           flutter analyze --no-pub
-          python3 tool/l10n_merge.py
-          git diff --exit-code -- lib/l10n
+          python3 tool/l10n_merge.py --check
       # Her stage's own contracts: render budget, the float window (stage.js run against
       # fake device boundaries), and the model replay, whose adapt checker runs on this job's Dart.
       - name: Companion stage contracts
@@ -339,6 +340,10 @@ jobs:
           [ ! -e "${debs[0]}" ] || sudo dpkg -i "${debs[@]}"
           fish --version && zsh --version
       - run: flutter pub get --enforce-lockfile
+      - name: Generate localization catalogs
+        run: |
+          python3 tool/l10n_merge.py --no-gen
+          flutter gen-l10n
       # `flutter test` compiles each test file by itself and starts a process for it; with 1300
       # files that was four fifths of a shard. A pull request runs them as bundles
       # (tool/bundle_tests.py): one compile and one process for a directory's files. A file

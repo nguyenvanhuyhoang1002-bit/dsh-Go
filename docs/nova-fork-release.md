@@ -42,3 +42,9 @@ NOVA kiểm tra bản phát hành tại GitHub Releases của Fork. `updateDownl
 ## GitHub release workflow
 
 `.github/workflows/release-apk.yml` được kế thừa từ upstream và yêu cầu runner tự quản lý có nhãn `dsh-go-release`, cùng signing secrets của runner đó. Fork chưa có runner/secrets này; workflow không tự chạy trên GitHub-hosted runner. Chỉ cấu hình lại workflow sau khi chủ Fork có runner và signing key riêng.
+## Tiếng Việt và AI cục bộ
+
+- NOVA có lựa chọn **Tiếng Việt** trong Cài đặt → Ngôn ngữ. Những khu vực chưa có bản dịch tiếng Việt riêng dùng chuỗi tiếng Anh làm dự phòng, không để trống giao diện.
+- Mục **AI trên điện thoại** dùng llama.cpp thông qua plugin `llama_flutter_android`. Mô hình Qwen3 0.6B Q8_0 được tải theo yêu cầu (khoảng 639 MB) và kiểm tra SHA-256 trước khi được nạp.
+- Sau khi tải mô hình, phần chat cục bộ chạy suy luận trên thiết bị, không cần API key hoặc máy chủ AI bên ngoài. Mã native của plugin hiện chỉ cung cấp ARM64 Android; bản x64 dành cho emulator vẫn đóng gói ứng dụng nhưng không có local inference.
+- Đây là một chat cục bộ gọn nhẹ, chưa thay thế coding agent, các công cụ DSH, điều khiển điện thoại, Companion hoặc đánh thức bằng câu “Hey NOVA”. Hiệu năng phụ thuộc RAM, CPU và nhiệt độ; chưa có xác nhận kiểm thử trên mọi điện thoại.

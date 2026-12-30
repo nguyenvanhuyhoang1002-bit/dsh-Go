@@ -112,3 +112,17 @@ void main() {
     expect(find.text('ctx Cancel'), findsOneWidget);
   });
 }
+
+  testWidgets('switching to Vietnamese changes the whole screen and persists the choice', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await pump(tester);
+
+    await choose(tester, AppLanguage.vi);
+    expect(find.text('ctx Hủy'), findsOneWidget);
+    expect(find.text('plain Hủy'), findsOneWidget);
+    expect(find.text('Ngôn ngữ'), findsOneWidget);
+    expect(AppLocale.current, AppLocale.vi);
+    expect(Localizations.localeOf(tester.element(find.byType(_Page))), AppLocale.vi);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(AppLanguageController.prefsKey), 'vi');
+  });
