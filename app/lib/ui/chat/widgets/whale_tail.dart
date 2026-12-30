@@ -295,13 +295,5 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
     );
   }
 
-  /// (套, 进度, 权重):淡变时两套,其余一套;静止时是静止图。
-  List<(int, double, double)> _layers() {
-    if (!_moving) return const [(1, 0, 1)];
-    return [
-      if (_from case final from?) (from, _phase[from] ?? 0, 1 - _mix),
-      (_form, _phase[_form] ?? 0, _from == null ? 1 : _mix),
-    ];
-  }
 }
 
