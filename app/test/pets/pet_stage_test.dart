@@ -59,7 +59,6 @@ Future<void> pumpPet(
   for (var i = 0; i < 4; i++) {
     await tester.pump();
   }
-  await warmNovaMascot(tester);
   await tester.pump(const Duration(milliseconds: 300));
 }
 

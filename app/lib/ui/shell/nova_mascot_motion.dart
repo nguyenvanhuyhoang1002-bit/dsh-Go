@@ -37,7 +37,7 @@ class NovaMascotMotion extends StatefulWidget {
   /// Pauses both the GIF and the state motion without removing the mascot.
   final bool paused;
 
-  /// Called once when the original image has produced its first frame.
+  /// Called once after the mascot's first layout frame is complete.
   final VoidCallback? onShown;
 
   final bool excludeFromSemantics;
@@ -156,6 +156,9 @@ class NovaMascotMotionState extends State<NovaMascotMotion> with WidgetsBindingO
 
   @override
   Widget build(BuildContext context) {
+    // The viewport has a fixed size now; PetStage can position it without
+    // waiting for an asynchronous GIF decoder to deliver pixels.
+    _notifyShown();
     final moving = _canAnimate;
     final width = widget.width ?? widget.height * NovaMascotMotion.artworkAspect;
     final image = RepaintBoundary(
@@ -170,14 +173,6 @@ class NovaMascotMotionState extends State<NovaMascotMotion> with WidgetsBindingO
           filterQuality: FilterQuality.medium,
           excludeFromSemantics: true,
           gaplessPlayback: true,
-          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-            if (frame != null || wasSynchronouslyLoaded) _notifyShown();
-            return child;
-          },
-          errorBuilder: (context, error, stackTrace) {
-            _notifyShown();
-            return const SizedBox.shrink();
-          },
         ),
       ),
     );

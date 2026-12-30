@@ -17,7 +17,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support.dart' show warmNovaMascot;
 
 const _idle = PetAnimation(
   name: 'idle',
@@ -173,7 +172,6 @@ Future<void> _mountStage(WidgetTester tester, ValueNotifier<_Controls> controls)
   for (var i = 0; i < 5; i++) {
     await tester.pump();
   }
-  await warmNovaMascot(tester);
 }
 
 NovaMascotMotion _body(WidgetTester tester) => tester.widget<NovaMascotMotion>(find.byType(NovaMascotMotion));
