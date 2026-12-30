@@ -20,7 +20,7 @@ import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
 import 'package:dsh_app/ui/pets/pet_bubble.dart';
 import 'package:dsh_app/ui/pets/pet_perch.dart';
-import 'package:dsh_app/ui/pets/pet_sprite.dart';
+import 'package:dsh_app/ui/shell/nova_mascot_motion.dart';
 import 'package:dsh_app/ui/pets/pet_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -523,7 +523,7 @@ void main() {
       final strip = tester.getRect(find.byKey(const ValueKey('strip')));
       expect((footY(tester, deepy) - strip.top).abs(), lessThanOrEqualTo(0.5));
       await tester.pump(const Duration(seconds: 2));
-      expect(tester.state<PetSpriteState>(find.byType(PetSprite)).frame, 0);
+      expect(tester.state<NovaMascotMotionState>(find.byType(NovaMascotMotion)).isMoving, isFalse);
       await tester.pump(const Duration(minutes: 6));
       expect(petLayer(tester).walking, isFalse);
     });
