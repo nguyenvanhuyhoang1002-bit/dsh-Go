@@ -56,15 +56,19 @@ import 'agent_live_card.dart';
 import 'agent_scan_widgets.dart';
 import 'agent_settings_page.dart';
 import 'model_channels_page.dart';
+import 'pairing_page.dart';
 import 'agent_sign_in_page.dart' show AgentRowSpinner, agentSignInSummary;
 
 class AgentsPage extends ConsumerStatefulWidget {
-  const AgentsPage({super.key, this.onSelected});
+  const AgentsPage({super.key, this.onSelected, this.novaMode = false});
 
   static Route<void> route() => MaterialPageRoute<void>(builder: (_) => const AgentsPage());
 
   /// Called after switching to an agent (or DSH) in one click; desktop jumps straight to chat.
   final VoidCallback? onSelected;
+
+  /// Phone-safe Agent picker: no credentials, IP addresses or manual setup.
+  final bool novaMode;
 
   @override
   ConsumerState<AgentsPage> createState() => _AgentsPageState();
@@ -88,6 +92,103 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
     final backends = snapshot.value?.backends;
     final host = ref.watch(activeHostProvider);
     final hostView = ref.watch(agentHostProvider(host));
+    if (widget.novaMode) {
+      Future<void> useNovaAgent(String backendId) async {
+        final navigator = Navigator.of(context);
+        Feel.tick();
+        await ref.read(agentBackendChoiceProvider.notifier).select(backendId);
+        if (widget.onSelected != null) {
+          widget.onSelected!();
+        } else if (navigator.mounted && navigator.canPop()) {
+          navigator.popUntil((route) => route.isFirst);
+        }
+      }
+
+      Widget qrNotice(String message) => Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+            child: Text(message, textAlign: TextAlign.center),
+          ),
+          ListPageCard(
+            children: [
+              ListPageRow(
+                icon: AppIcons.qrCode,
+                title: 'Kết nối AI Agent bằng QR',
+                subtitle: 'Không cần nhập IP, mật khẩu hoặc thông tin máy chủ.',
+                onTap: () => unawaited(
+                  Navigator.of(context).push(RemotePairingPage.route(computers: true)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+
+      if (connection == null) {
+        return AppPage.list(
+          title: 'AI Agent',
+          children: [qrNotice('Chưa kết nối với máy tính có AI Agent. Hãy ghép nối bằng mã QR.')],
+        );
+      }
+      if (backends == null) {
+        return AppPage.list(
+          title: 'AI Agent',
+          actions: [AgentRescanAction(buttonKey: const ValueKey('nova-agents-rescan'))],
+          children: [
+            if (snapshot.isLoading)
+              const FeatureLoading()
+            else if (snapshot.hasError)
+              qrNotice('Không đọc được danh sách Agent. Hãy thử làm mới kết nối QR hoặc kiểm tra Agent trên máy tính.')
+            else
+              const FeatureOffline(),
+          ],
+        );
+      }
+
+      final readyAgents = [
+        for (final backend in backends)
+          if (backend.installed &&
+              !backend.stale &&
+              !backend.isChecking &&
+              !backend.isBroken &&
+              agentBackendStatus(l10n, backend).$1 == StatusTone.ok &&
+              agentSignInSummary(l10n, backend).tone != StatusTone.warn)
+            backend,
+      ];
+      final selected = ref.watch(agentBackendChoiceProvider);
+      return AppPage.list(
+        title: 'AI Agent',
+        subtitle: Text(connection.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [AgentRescanAction(buttonKey: const ValueKey('nova-agents-rescan'))],
+        children: [
+          if (readyAgents.isEmpty)
+            qrNotice(
+              'Chưa có AI Agent sẵn sàng trên máy tính này. Hãy cài đặt và đăng nhập Agent ngay trên máy tính, sau đó chạm Làm mới.',
+            )
+          else
+            ListPageCard(
+              children: [
+                for (final backend in readyAgents)
+                  ListPageRow(
+                    key: ValueKey('nova-agent-${backend.id}'),
+                    leading: AgentMark(id: backend.id, label: backend.label),
+                    title: backend.label,
+                    subtitle: 'Đã sẵn sàng trên máy tính',
+                    badge: selected == backend.id ? BotTag(l10n.agentsInUse) : null,
+                    chevron: false,
+                    onTap: selected == backend.id ? null : () => unawaited(useNovaAgent(backend.id)),
+                  ),
+              ],
+            ),
+          if (ref.watch(agentLiveProvider).value case final live? when live.isNotEmpty)
+            AgentLiveCard(
+              live: live,
+              labelOf: (id) => backends.where((backend) => backend.id == id).firstOrNull?.label ?? id,
+            ),
+        ],
+      );
+    }
     // A computer where agents are off, being set up, or could not be: the switch says it.
     if (connection != null &&
         hostView.supported &&
