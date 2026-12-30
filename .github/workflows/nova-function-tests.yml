@@ -52,7 +52,16 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra fonts-noto-color-emoji
           sudo mkdir -p "$DSH_TEST_FONT_DIR"
-          sudo find /usr/share/fonts -type f -name 'NotoSansCJK-*.ttc' -exec cp -t "$DSH_TEST_FONT_DIR" {} +
+          FONT_FILE="$(fc-match -f '%{file}\\n' 'Noto Sans CJK SC' | head -n 1)"
+          test -n "$FONT_FILE"
+          test -s "$FONT_FILE"
+          echo "Using real Noto CJK font collection: $FONT_FILE"
+          # Ubuntu ships one TTC collection with the Noto CJK faces, not three
+          # separate Light/Regular/Bold files. Expose that installed collection
+          # under the three filenames expected by the Flutter test font loader.
+          for weight in Light Regular Bold; do
+            sudo install -m 0644 "$FONT_FILE" "$DSH_TEST_FONT_DIR/NotoSansCJK-$weight.ttc"
+          done
           test -s "$DSH_TEST_FONT_DIR/NotoSansCJK-Light.ttc"
           test -s "$DSH_TEST_FONT_DIR/NotoSansCJK-Regular.ttc"
           test -s "$DSH_TEST_FONT_DIR/NotoSansCJK-Bold.ttc"
