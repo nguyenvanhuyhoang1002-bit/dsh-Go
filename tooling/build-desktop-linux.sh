@@ -168,6 +168,7 @@ rm -rf "$RELEASE_DIR"
 (
   cd "$APP"
   "$flutter_bin" pub get
+  python3 tool/l10n_merge.py
   "$flutter_bin" "${build_args[@]}"
 )
 
