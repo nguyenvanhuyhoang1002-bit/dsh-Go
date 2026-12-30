@@ -1,0 +1,53 @@
+name: NOVA Android APK
+
+on:
+  push:
+    branches: [nova/branding-android-start]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build NOVA Android arm64 APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+
+      - name: Build NOVA debug APK for arm64
+        run: tooling/build-apk.sh --debug -f arm64 --no-companion
+        env:
+          CI: true
+
+      - name: Verify APK exists
+        run: |
+          test -s app/build/app/outputs/flutter-apk/app-arm64-debug.apk
+          file app/build/app/outputs/flutter-apk/app-arm64-debug.apk
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Android-arm64-debug
+          path: app/build/app/outputs/flutter-apk/app-arm64-debug.apk
+          if-no-files-found: error
+          retention-days: 14
