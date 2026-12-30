@@ -58,4 +58,20 @@ void main() {
     state = tester.state<NovaMascotMotionState>(find.byType(NovaMascotMotion));
     expect(state.isMoving, isFalse);
   });
+  testWidgets('freezes in the background and resumes when the app is visible', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: Center(child: NovaMascotMotion(height: 64)))),
+    );
+    final state = tester.state<NovaMascotMotionState>(find.byType(NovaMascotMotion));
+    expect(state.isMoving, isTrue);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    expect(state.isMoving, isFalse);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(state.isMoving, isTrue);
+  });
+
 }
