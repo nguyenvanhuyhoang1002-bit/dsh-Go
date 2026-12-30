@@ -368,10 +368,8 @@ class ChatEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The pet stands on the composer below: one mascot a screen,
-              // so the still whale tail fades while the pet is drawn. Its
-              // room stays, so nothing moves when the pet comes and goes.
-              // A page's own head stands where the whale tail does.
+              // The chat hero is NOVA's main companion. When a theme supplies its own
+              // pet or page header, keep the reserved space stable to avoid jumps.
               if (hero case final hero?)
                 enter(
                   Padding(

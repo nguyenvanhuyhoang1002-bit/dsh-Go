@@ -475,10 +475,10 @@ class _RootGateState extends ConsumerState<RootGate> {
       if (!_decided) {
         _decided = true;
         _step = pendingStep;
-        _chooseRuntime = !isDesktop && runtimeStepAsks(runtimeStatus!);
+        _chooseRuntime = widget.enableOnboarding && !isDesktop && runtimeStepAsks(runtimeStatus!);
         // The choice shows what installing costs: read it before it opens.
         if (_chooseRuntime && _step != null) ref.read(localFootprintProvider);
-        if (!isDesktop && _step != OnboardingStep.officialChannels) {
+        if (widget.enableOnboarding && !isDesktop && _step != OnboardingStep.officialChannels) {
           _resumeBeside(onboardingPrefs!.setupStep, runtimeStatus!);
         }
       }
