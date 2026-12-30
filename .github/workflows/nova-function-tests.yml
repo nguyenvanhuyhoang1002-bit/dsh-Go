@@ -69,8 +69,7 @@ jobs:
             test/settings/settings_overview_remote_test.dart \
 
       - name: Run Android manifest unit tests
-        working-directory: app/android
-        run: ./gradlew testDebugUnitTest --no-daemon
+        run: cd android && ./gradlew testDebugUnitTest --no-daemon
 
       - name: Upload test evidence
         if: always()
