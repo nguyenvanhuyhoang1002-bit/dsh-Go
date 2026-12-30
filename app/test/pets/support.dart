@@ -19,6 +19,7 @@ import 'package:dsh_app/ui/chat/widgets/activity_strip.dart';
 import 'package:dsh_app/ui/chat/widgets/attachments.dart';
 import 'package:dsh_app/ui/pets/pet_perch.dart';
 import 'package:dsh_app/ui/pets/pet_stage.dart';
+import 'package:dsh_app/ui/shell/nova_mascot_motion.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -47,6 +48,14 @@ Future<void> warmSheets(WidgetTester tester, PetPack pack, [Iterable<PetAnimatio
       image.dispose();
     }
   });
+
+}
+
+/// Decodes the same rabbit GIF used by the app before a PetStage geometry test.
+Future<void> warmNovaMascot(WidgetTester tester) async {
+  final context = tester.element(find.byType(NovaMascotMotion));
+  await tester.runAsync(() => precacheImage(const AssetImage(NovaMascotMotion.asset), context));
+  await tester.pump();
 }
 
 /// A fixed clock the test moves by hand.

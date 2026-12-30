@@ -1066,9 +1066,15 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
         : _reaction ?? (_walking ? pack.roam : null) ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
     _anim = anim;
     final flip = _walking && pack.mirrorWalking(right: _walkRight);
-    // The artwork is now NOVA's full rabbit image rather than a DSH pet sprite.
-    // Its full viewport is the touch target, ending at the same perch baseline.
-    final hitRect = Rect.fromLTRB(0, 0, canvas.width, math.min(canvas.height, pack.baseline * s));
+    // Match the rabbit's body/ears rather than making the entire transparent
+    // viewport clickable. The symmetric inset keeps taps outside the art passing through.
+    final sideInset = canvas.width * 0.08;
+    final hitRect = Rect.fromLTRB(
+      sideInset,
+      0,
+      canvas.width - sideInset,
+      math.min(canvas.height, pack.baseline * s),
+    );
     final shown = visible && _ready;
     final fadeDuration = AppMotion.of(context, AppMotion.standard);
     // Resume before the first visible fade-in frame; a reversed fade keeps running.

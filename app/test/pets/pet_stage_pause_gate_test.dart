@@ -171,6 +171,7 @@ Future<void> _mountStage(WidgetTester tester, ValueNotifier<_Controls> controls)
   for (var i = 0; i < 5; i++) {
     await tester.pump();
   }
+  await warmNovaMascot(tester);
 }
 
 NovaMascotMotion _body(WidgetTester tester) => tester.widget<NovaMascotMotion>(find.byType(NovaMascotMotion));

@@ -59,6 +59,7 @@ Future<void> pumpPet(
   for (var i = 0; i < 4; i++) {
     await tester.pump();
   }
+  await warmNovaMascot(tester);
   await tester.pump(const Duration(milliseconds: 300));
 }
 
@@ -420,12 +421,12 @@ void main() {
     testWidgets('long press: 换宠物 · 藏起来 1 小时 · 宠物设置; hiding it hides it', (tester) async {
       await pumpPet(tester);
       await tester.longPressAt(hitBox(tester, deepy).center);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('换宠物'), findsOneWidget);
       expect(find.text('藏起来 1 小时'), findsOneWidget);
       expect(find.text('宠物设置'), findsOneWidget);
       await tester.tap(find.text('藏起来 1 小时'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(container.read(petPrefsProvider).hiddenUntil, clock.now.add(const Duration(hours: 1)));
       expect(container.read(petLayerShownProvider), isFalse);
     });
