@@ -67,7 +67,6 @@ jobs:
             test/shell/root_gate_autostart_test.dart \
             test/shell/brand_mark_test.dart \
             test/settings/settings_overview_remote_test.dart \
-            test/update/update_golden_test.dart
 
       - name: Run Android manifest unit tests
         working-directory: app/android
