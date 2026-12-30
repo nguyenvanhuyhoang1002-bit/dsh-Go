@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../state/app_info.dart';
 import '../remote/nova_agent_connect_page.dart';
 import '../shell/brand_mark.dart';
+import '../update/update_tiles.dart';
+import 'about_page.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import 'language_tile.dart';
@@ -40,6 +43,27 @@ class SettingsScreen extends ConsumerWidget {
       SettingsSection(
         title: 'Ngôn ngữ',
         children: const [LanguageSettingsTile(tint: 0)],
+      ),
+      SettingsSection(
+        title: 'Ứng dụng',
+        children: [
+          SettingsTile(
+            icon: AppIcons.info,
+            tinted: false,
+            title: 'Phiên bản',
+            value: Text(AppInfo.displayVersion),
+            chevron: false,
+          ),
+          const AppUpdateTiles(tint: 0),
+          SettingsTile(
+            icon: AppIcons.info,
+            tinted: false,
+            title: 'Thông tin NOVA',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutPage()),
+            ),
+          ),
+        ],
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),

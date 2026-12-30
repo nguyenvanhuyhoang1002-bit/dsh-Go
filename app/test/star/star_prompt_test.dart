@@ -798,6 +798,7 @@ void main() {
         await tester.pumpWidget(
           goldenApp(
             home: RootGate(
+              enableOnboarding: true,
               home: Scaffold(
                 body: Stack(
                   children: [

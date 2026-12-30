@@ -387,10 +387,6 @@ class ActiveHostController extends Notifier<HostRef> {
 
   HostRef _normalize(HostRef host) {
     final fallback = ref.read(defaultHostProvider);
-    // NOVA on phones only offers paired computer Agents. Keep desktop SSH and
-    // remote-host workflows intact, but never restore those credential-based
-    // connections as the active host on a phone.
-    if (!isDesktop && (host.kind == HostKind.ssh || host.kind == HostKind.relay)) return fallback;
     // Desktop has no mobile `dsh/runtime` channel; normalize any persisted or
     // requested `local:local` back to `computer:this`.
     return host.isLocal && fallback.isThisComputer ? fallback : host;
