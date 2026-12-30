@@ -1,3 +1,4 @@
+# This workflow intentionally builds without the release-only companion pack or signing secrets.
 name: NOVA Android smoke build
 
 on:
