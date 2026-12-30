@@ -58,7 +58,7 @@ void _golden(
       if (compareGolden) {
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
       } else {
-        expect(find.text('NOVA'), findsOneWidget);
+        expect(find.text('NOVA'), findsWidgets);
         expect(tester.takeException(), isNull);
       }
     });

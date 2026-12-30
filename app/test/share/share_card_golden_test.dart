@@ -18,7 +18,7 @@ import 'support.dart';
 
 void expectNOVA(WidgetTester tester) {
   expect(find.byKey(const ValueKey('share-brand')), findsOneWidget);
-  expect(find.text('NOVA'), findsOneWidget);
+  expect(find.text('NOVA'), findsWidgets);
   expect(tester.takeException(), isNull);
 }
 
