@@ -53,6 +53,7 @@ import '../plugins/plugins_screen.dart';
 import '../plugins/seats/plugin_settings_tiles.dart';
 import '../plugins/seats/seat_probe.dart';
 import '../providers/providers_page.dart';
+import '../local_ai/local_ai_page.dart';
 import '../remote/agents_page.dart';
 import '../remote/host_status.dart';
 import '../remote/remote_screen.dart';
@@ -185,6 +186,14 @@ class SettingsScreen extends ConsumerWidget {
         SettingsSection(
           title: l10n.hubGroupAi,
           children: [
+            if (android)
+              SettingsTile(
+                icon: Icons.smart_toy_outlined,
+                tint: SettingsHues.ai,
+                title: 'AI trên điện thoại',
+                subtitle: 'Tải mô hình để trò chuyện trực tiếp trên thiết bị, không cần SSH hoặc API key',
+                onTap: () => _push(context, const LocalAiPage()),
+              ),
             SettingsTile(
               icon: AppIcons.providers,
               tint: SettingsHues.ai,
