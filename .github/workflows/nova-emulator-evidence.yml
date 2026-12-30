@@ -20,7 +20,7 @@ concurrency:
 env:
   FLUTTER_VERSION: '3.47.7'
   TZ: Asia/Ho_Chi_Minh
-  APP_ID: io.github.ccch1mneyyy.dsh_app
+  APP_ID: com.nova.mobileassistant
 
 jobs:
   emulator:
