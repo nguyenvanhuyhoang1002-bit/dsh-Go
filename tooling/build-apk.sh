@@ -216,8 +216,11 @@ if ((beta)); then
 fi
 
 # Source catalogs are authoritative; generate the merged Vietnamese/other locale
-# getters before Flutter compiles any target.
-(cd "$APP" && python3 tool/l10n_merge.py --no-gen && flutter gen-l10n)
+# getters before Flutter compiles any target. The isolated APK-script tests use
+# a temporary skeleton without app/tool, so leave their mocked build path alone.
+if [[ -f "$APP/tool/l10n_merge.py" ]]; then
+  (cd "$APP" && python3 tool/l10n_merge.py --no-gen && flutter gen-l10n)
+fi
 
 # libtawcroot.so for the tawcroot launch method (the default where available), from the pinned tawc commit.
 # Release builds must carry it; other builds go on without it (the option shows unavailable).
