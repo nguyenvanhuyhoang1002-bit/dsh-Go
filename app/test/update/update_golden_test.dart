@@ -412,7 +412,7 @@ void main() {
     await tester.pump();
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -5000));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.widgetWithText(UpdateBadge, '有新版本'), findsOneWidget);
+    expect(find.widgetWithText(UpdateBadge, '新版本 1.2.0'), findsOneWidget);
     await tester.ensureVisible(find.text('Thông tin NOVA'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Thông tin NOVA'));

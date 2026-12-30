@@ -17,7 +17,7 @@ class BrandMark extends StatelessWidget {
   static const visualCentre = Offset(0.5, 0.56);
 
   /// Keeps existing lockup callers aligned while the mascot artwork is used.
-  static Offset opticalShift(double size) => Offset(0, -size * 0.03);
+  static Offset opticalShift(double size) => Offset.zero;
 
   @override
   Widget build(BuildContext context) {
