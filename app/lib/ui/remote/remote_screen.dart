@@ -52,6 +52,8 @@ class RemoteScreen extends ConsumerStatefulWidget {
 }
 
 class _RemoteScreenState extends ConsumerState<RemoteScreen> {
+  void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
   @override
   void initState() {
     super.initState();
