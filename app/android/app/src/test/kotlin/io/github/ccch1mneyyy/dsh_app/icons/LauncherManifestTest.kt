@@ -62,6 +62,8 @@ class LauncherManifestTest {
         assertEquals("\${appLabel}", app.getAttribute("android:label"))
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("manifestPlaceholders[\"appLabel\"] = when {"))
+        assertTrue(gradle.contains("applicationId = \"io.github.nguyenvanhuyhoang1002bit.nova\""))
+        assertFalse(gradle.contains("applicationId = \"io.github.ccch1mneyyy.dsh_app\""))
         assertTrue(gradle.contains("runBuild -> \"DSH Run\""))
         assertTrue(gradle.contains("sideBuild -> \"NOVA Test\""))
         assertTrue(gradle.contains("else -> \"NOVA\""))
