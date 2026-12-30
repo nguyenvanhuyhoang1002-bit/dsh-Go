@@ -427,6 +427,12 @@ void main() {
       await tester.tap(find.text('藏起来 1 小时'));
       await tester.pump(const Duration(milliseconds: 400));
       expect(container.read(petPrefsProvider).hiddenUntil, clock.now.add(const Duration(hours: 1)));
+      // The preference updates first; the rabbit then completes its fade and
+      // the geometry poll publishes the fully hidden state. Do not settle an
+      // infinite idle animation; wait for this specific real state transition.
+      for (var i = 0; i < 40 && container.read(petLayerShownProvider); i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
       expect(container.read(petLayerShownProvider), isFalse);
     });
   });
