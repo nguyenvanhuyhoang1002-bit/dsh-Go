@@ -44,6 +44,12 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Generate NOVA rabbit launcher assets
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet Pillow
+          python3 tooling/brand-nova-launcher.py
+          test -s app/android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome_mask.png
+
       - name: Build emulator-compatible x64 APK
         run: tooling/build-apk.sh --debug -f x64 --no-companion
         env:
@@ -56,6 +62,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          force-avd-creation: true
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
