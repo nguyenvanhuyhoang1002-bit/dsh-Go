@@ -149,6 +149,7 @@ void main() {
     return testApp(
       _Launcher(
         (context) => showSharePanel(context, ConversationSubject(sessionId: 's1', reply: firstReply(state))),
+      ),
       brightness: brightness,
       overrides: [chatProvider.overrideWith2((id) => FakeChatController(id, state))],
     );
@@ -170,6 +171,7 @@ void main() {
     phoneLeft,
     sharePanel,
     only: const [Brightness.light],
+    compareGolden: false,
     before: (tester) async {
       await tester.tap(find.text('open'));
       await pumpFrames(tester, 8);
@@ -193,8 +195,7 @@ void main() {
         sessionsProvider.overrideWith(() => SearchSessions(sampleSearchSessions(), sampleArchivedSessions())),
         sessionContentSearchProvider.overrideWithValue(
           FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)}),
-        compareGolden: false,
-    ),
+        ),
         currentSessionProvider.overrideWith(() => FakeCurrentSession('s2')),
       ],
     ),
