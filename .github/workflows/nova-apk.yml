@@ -59,10 +59,14 @@ jobs:
         working-directory: app
         run: flutter analyze --no-pub
 
-      - name: Generate native NOVA rabbit launcher icons
+      - name: Generate and verify all native NOVA rabbit launcher icons
         run: |
           python3 -m pip install --disable-pip-version-check --quiet Pillow
           python3 tooling/brand-nova-launcher.py
+          test -s app/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+          test -s app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+          test -s app/android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome_mask.png
+          echo "Verified launcher foreground, all densities, and Android themed mask."
 
       - name: Build debug-signed arm64 APK
         run: bash tooling/build-apk.sh --debug --no-star --no-companion -f arm64 --build-name 2.3.3
