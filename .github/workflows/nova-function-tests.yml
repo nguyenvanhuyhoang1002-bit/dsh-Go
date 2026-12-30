@@ -50,9 +50,12 @@ jobs:
       - name: Install test fonts
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y fonts-noto-cjk fonts-noto-color-emoji
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra fonts-noto-color-emoji
           sudo mkdir -p "$DSH_TEST_FONT_DIR"
-          sudo cp /usr/share/fonts/opentype/noto/NotoSansCJK-{Light,Regular,Bold}.ttc "$DSH_TEST_FONT_DIR"/
+          sudo find /usr/share/fonts -type f -name 'NotoSansCJK-*.ttc' -exec cp -t "$DSH_TEST_FONT_DIR" {} +
+          test -s "$DSH_TEST_FONT_DIR/NotoSansCJK-Light.ttc"
+          test -s "$DSH_TEST_FONT_DIR/NotoSansCJK-Regular.ttc"
+          test -s "$DSH_TEST_FONT_DIR/NotoSansCJK-Bold.ttc"
           sudo fc-cache -f
 
       - name: Resolve dependencies
