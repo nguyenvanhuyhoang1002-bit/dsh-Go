@@ -25,7 +25,7 @@ env:
 jobs:
   emulator:
     name: Install, launch and capture real emulator screens
-    runs-on: ubuntu-24.04
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - name: Check out source
@@ -64,7 +64,10 @@ jobs:
           profile: pixel_6
           force-avd-creation: true
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-boot-timeout: 900
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu host -no-snapshot -noaudio -no-boot-anim
           script: |
             set -euo pipefail
             mkdir -p evidence
