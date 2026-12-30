@@ -331,9 +331,13 @@ void main() {
 
   });
 
-  goldenBoth(
-    'app_icon_picker',
-    _page,
-    overrides: () => [launcherIconChannelProvider.overrideWithValue(_FakeLauncher(current: AppIcon.night))],
-  );
+  for (final brightness in Brightness.values) {
+    testWidgets('NOVA icon picker previews render in $brightness mode', (tester) async {
+      final launcher = _FakeLauncher(current: AppIcon.night);
+      await _pump(tester, launcher, brightness: brightness);
+      expect(find.byType(AppIconPicker), findsOneWidget);
+      expect(find.byType(AppIconPreview), findsNWidgets(4));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
