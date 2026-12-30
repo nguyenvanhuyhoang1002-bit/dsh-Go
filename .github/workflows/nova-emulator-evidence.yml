@@ -1,0 +1,134 @@
+name: NOVA Android Emulator Evidence
+
+on:
+  push:
+    branches: [nova/branding-android-start]
+    paths:
+      - 'app/**'
+      - 'tooling/build-apk.sh'
+      - '.github/workflows/nova-emulator-evidence.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-emulator-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.47.7'
+  TZ: Asia/Ho_Chi_Minh
+  APP_ID: io.github.ccch1mneyyy.dsh_app
+
+jobs:
+  emulator:
+    name: Install, launch and capture real emulator screens
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build emulator-compatible x64 APK
+        run: tooling/build-apk.sh --debug -f x64 --no-companion
+        env:
+          CI: true
+
+      - name: Run NOVA in Android Emulator and capture evidence
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            mkdir -p evidence
+            APK="app/build/app/outputs/flutter-apk/app-x64-debug.apk"
+            test -s "$APK"
+            adb install -r "$APK"
+            adb shell am force-stop "$APP_ID"
+            adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+            sleep 30
+            adb shell pidof "$APP_ID" | tee evidence/01-process-id.txt
+            adb exec-out screencap -p > evidence/01-app-first-launch.png
+            adb shell dumpsys activity activities > evidence/01-activity.txt
+            adb logcat -d -t 6000 > evidence/01-logcat.txt
+
+            # Open the drawer with a real touch gesture and preserve the screenshot.
+            adb shell input swipe 8 450 360 450 500
+            sleep 3
+            adb exec-out screencap -p > evidence/02-navigation-drawer.png
+            adb shell uiautomator dump /sdcard/nova-drawer.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/nova-drawer.xml evidence/02-navigation-drawer.xml >/dev/null 2>&1 || true
+
+            # Navigate only when Android exposes the real visible label in its UI tree.
+            tap_label() {
+              local pattern="$1"
+              local xml="/sdcard/nova-current.xml"
+              adb shell uiautomator dump "$xml" >/dev/null 2>&1 || true
+              adb pull "$xml" evidence/current-ui.xml >/dev/null 2>&1 || true
+              local point
+              point="$(python3 - "$pattern" evidence/current-ui.xml <<'PY'
+            import re, sys, xml.etree.ElementTree as ET
+            pattern = re.compile(sys.argv[1], re.I)
+            try:
+                root = ET.parse(sys.argv[2]).getroot()
+            except Exception:
+                raise SystemExit(1)
+            for node in root.iter("node"):
+                label = " ".join((node.attrib.get(k, "") for k in ("text", "content-desc")))
+                bounds = node.attrib.get("bounds", "")
+                if pattern.search(label) and bounds:
+                    m = re.fullmatch(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]", bounds)
+                    if m:
+                        x1,y1,x2,y2 = map(int, m.groups())
+                        print((x1+x2)//2, (y1+y2)//2)
+                        raise SystemExit(0)
+            raise SystemExit(1)
+            PY
+            )" || return 1
+              adb shell input tap $point
+              sleep 4
+              return 0
+            }
+
+            if tap_label 'Kết nối AI Agent|Connect AI Agent|Kết nối'; then
+              adb exec-out screencap -p > evidence/03-agent-connection.png
+              if tap_label 'Quét mã QR để kết nối AI Agent|Scan QR'; then
+                # The next screenshot is the actual scanner/permission screen;
+                # camera access and pairing can only complete with a valid host QR.
+                sleep 5
+                adb exec-out screencap -p > evidence/04-qr-scanner.png
+                adb logcat -d -t 6000 > evidence/04-qr-scanner-logcat.txt
+              fi
+            fi
+
+            # Preserve a final foreground screenshot and crash evidence.
+            adb shell dumpsys activity top > evidence/final-activity.txt
+            adb logcat -d -t 8000 | grep -E 'FATAL EXCEPTION|AndroidRuntime|flutter|camera|permission' > evidence/filtered-logcat.txt || true
+
+      - name: Upload real emulator screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Android-Emulator-Evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
