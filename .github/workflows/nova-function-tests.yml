@@ -109,8 +109,9 @@ jobs:
       - name: Generate and verify NOVA native rabbit launcher assets
         working-directory: .
         run: |
-          python3 -m pip install --disable-pip-version-check --quiet Pillow
-          python3 tooling/brand-nova-launcher.py
+          python3 -m venv "$RUNNER_TEMP/nova-launcher-venv"
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" -m pip install --disable-pip-version-check --quiet Pillow
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" tooling/brand-nova-launcher.py
           python3 - <<'PY'
           from pathlib import Path
           from PIL import Image

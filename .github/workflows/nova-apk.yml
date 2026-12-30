@@ -59,18 +59,15 @@ jobs:
         working-directory: app
         run: python3 tool/l10n_merge.py
 
-      - name: Generate localized Flutter catalogs
-        working-directory: app
-        run: python3 tool/l10n_merge.py
-
       - name: Analyze Dart before packaging
         working-directory: app
         run: flutter analyze --no-pub
 
       - name: Generate and verify all native NOVA rabbit launcher icons
         run: |
-          python3 -m pip install --disable-pip-version-check --quiet Pillow
-          python3 tooling/brand-nova-launcher.py
+          python3 -m venv "$RUNNER_TEMP/nova-launcher-venv"
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" -m pip install --disable-pip-version-check --quiet Pillow
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" tooling/brand-nova-launcher.py
           test -s app/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
           test -s app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
           test -s app/android/app/src/main/res/drawable-nodpi/ic_launcher_monochrome_mask.png
