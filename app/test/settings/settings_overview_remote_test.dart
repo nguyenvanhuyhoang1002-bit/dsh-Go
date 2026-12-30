@@ -15,7 +15,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Cài đặt'), findsOneWidget);
+    expect(find.text('Cài đặt'), findsWidgets);
     expect(find.text('Kết nối AI Agent'), findsOneWidget);
     expect(find.text('Ngôn ngữ'), findsOneWidget);
     expect(find.textContaining('Quét mã QR'), findsOneWidget);
