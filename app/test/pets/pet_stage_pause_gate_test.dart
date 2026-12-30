@@ -1,7 +1,7 @@
-// The stage's pause gate for a hidden pet: the sprite keeps playing while the
+// The stage's pause gate for a hidden pet: the mascot keeps playing while the
 // body fades out, freezes once it is fully transparent, and resumes before a
 // fade-in. Component state only, not pixels or timing. A synthetic three-cell
-// sheet with one-minute frames keeps the sprite's own clock out of the way.
+// sheet with one-minute frames keeps the mascot's own clock out of the way.
 import 'package:dsh_app/pets/pet_overlay_bridge.dart';
 import 'package:dsh_app/pets/pet_pack.dart';
 import 'package:dsh_app/pets/pet_prefs.dart';
@@ -10,7 +10,7 @@ import 'package:dsh_app/pets/pet_signals.dart';
 import 'package:dsh_app/pets/pet_state.dart';
 import 'package:dsh_app/state/ui_mode_state.dart';
 import 'package:dsh_app/ui/pets/pet_perch.dart';
-import 'package:dsh_app/ui/pets/pet_sprite.dart';
+import 'package:dsh_app/ui/shell/nova_mascot_motion.dart';
 import 'package:dsh_app/ui/pets/pet_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -173,7 +173,7 @@ Future<void> _mountStage(WidgetTester tester, ValueNotifier<_Controls> controls)
   }
 }
 
-PetSprite _body(WidgetTester tester) => tester.widget<PetSprite>(find.byType(PetSprite));
+NovaMascotMotion _body(WidgetTester tester) => tester.widget<NovaMascotMotion>(find.byType(NovaMascotMotion));
 
 Future<void> _setCover(WidgetTester tester, ValueNotifier<_Controls> controls, bool cover) async {
   controls.value = (cover: cover, reduced: controls.value.reduced);
@@ -237,7 +237,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('disabled or hidden pet skips PetSprite mount and stops per-frame polling', (tester) async {
+  testWidgets('disabled or hidden pet skips NovaMascotMotion mount and stops per-frame polling', (tester) async {
     final container = ProviderContainer(
       overrides: [
         currentPetPackProvider.overrideWithValue(deepy),
@@ -271,14 +271,14 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await tester.pump();
     }
-    expect(find.byType(PetSprite), findsNothing);
+    expect(find.byType(NovaMascotMotion), findsNothing);
     expect(container.read(petLayerShownProvider), isFalse);
     expect(container.read(petHeadroomProvider), 0);
     expect(tester.binding.hasScheduledFrame, isFalse, reason: 'disabled PetLayer must not schedule per-frame polls');
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('dynamic hide completes fade-out before unmounting PetSprite and pauses timers when covered', (
+  testWidgets('dynamic hide completes fade-out before unmounting NovaMascotMotion and pauses timers when covered', (
     tester,
   ) async {
     final prefsController = _MutablePrefs(const PetPrefs(packId: 'phase-test', loaded: true));
@@ -323,7 +323,7 @@ void main() {
       await tester.pump();
     }
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(PetSprite), findsOneWidget);
+    expect(find.byType(NovaMascotMotion), findsOneWidget);
     expect(container.read(petLayerShownProvider), isTrue);
 
     // Covering the route disables TickerMode and stops idle/roam timers without walking.
@@ -336,15 +336,15 @@ void main() {
     tickerEnabled.value = true;
     await tester.pump();
 
-    // Hiding dynamically keeps PetSprite mounted during fade-out, then unmounts once hidden.
+    // Hiding dynamically keeps NovaMascotMotion mounted during fade-out, then unmounts once hidden.
     prefsController.set(PetPrefs(packId: 'phase-test', loaded: true, hiddenUntil: DateTime(2026, 1, 1, 1)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
-    expect(find.byType(PetSprite), findsOneWidget, reason: 'fade-out must finish before unmounting');
+    expect(find.byType(NovaMascotMotion), findsOneWidget, reason: 'fade-out must finish before unmounting');
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
     await tester.pump();
-    expect(find.byType(PetSprite), findsNothing, reason: 'unmounted after fade-out completes');
+    expect(find.byType(NovaMascotMotion), findsNothing, reason: 'unmounted after fade-out completes');
     expect(container.read(petLayerShownProvider), isFalse);
     expect(container.read(petHeadroomProvider), 0);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -417,7 +417,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(PetSprite), findsNothing);
+    expect(find.byType(NovaMascotMotion), findsNothing);
     expect(container.read(petLayerShownProvider), isFalse);
     expect(container.read(petHeadroomProvider), 0);
     expect(registry.occupied.value, isNull);
@@ -440,7 +440,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(PetSprite), findsNothing);
+    expect(find.byType(NovaMascotMotion), findsNothing);
     expect(container.read(petLayerShownProvider), isFalse);
     expect(container.read(petHeadroomProvider), 0);
     expect(registry.occupied.value, isNull);
