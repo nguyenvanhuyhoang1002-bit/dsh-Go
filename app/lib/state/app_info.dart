@@ -30,14 +30,14 @@ abstract final class AppInfo {
   /// The line under the brand mark (welcome page, 关于 dsh-go).
   static String get slogan => appL10n.appSlogan;
 
-  /// The only official download channels for DSH Go.
+  /// The only official download channels for NOVA.
   static const officialRepo = updateRepo;
   static const officialRepoHost = 'github.com/$officialRepo';
   static const officialRepoUrl = 'https://github.com/$officialRepo';
   static const officialWebsiteHost = 'github.com';
   static const officialWebsiteUrl = officialRepoUrl;
 
-  /// The original DSH Go author and their personal profiles, not project pages.
+  /// The original DSH Go author's profile links, retained for upstream attribution.
   static const author = 'ccch1mneyyy';
   static const authorWebsiteHost = 'chimneys.ai';
   static const authorWebsiteUrl = 'https://chimneys.ai';
