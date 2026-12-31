@@ -808,8 +808,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     if ((typed.isEmpty && drafts.isEmpty) || _creating != null || _syncWait != null) return;
     // Generation mode: an ordinary message whose first line is the
     // parameter header (media-generation §8, revision of 2026-10-28).
-    final generate = ref.read(generateModeProvider).byKey[_draftKey];
-    if (_supportsOnDeviceAi && _useLocalNovaAi) {
+    final localAiMode = _supportsOnDeviceAi && _useLocalNovaAi;
+    final generate = localAiMode ? null : ref.read(generateModeProvider).byKey[_draftKey];
+    if (localAiMode) {
       final localQuote = ref.read(composerQuoteProvider)[_draftKey];
       if (drafts.isNotEmpty || localQuote != null || generate != null) {
         _composerToast('NOVA AI hiện nhận tin nhắn văn bản. Tệp đính kèm, trích dẫn và tạo ảnh cần chế độ Agent.');
