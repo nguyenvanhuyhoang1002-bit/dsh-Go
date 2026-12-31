@@ -16,6 +16,7 @@ import 'package:dsh_app/state/models_state.dart';
 import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/ui/chat/chat_header.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
+import 'package:dsh_app/ui/chat/nova_local_chat_panel.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
 import 'package:dsh_app/ui/chat/empty_actions.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart';
@@ -28,6 +29,7 @@ import 'package:dsh_app/ui/shell/sessions_drawer.dart';
 import 'package:dsh_app/ui/shell/nova_mascot_motion.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +39,11 @@ import 'support/harness.dart';
 import 'support/sample_chat.dart';
 
 Future<void> pumpScreen(WidgetTester tester, ChatHarness harness, {int frames = 6}) async {
+  // Most tests exercise the DSH computer-Agent backend. Android-specific
+  // tests opt into the on-device NOVA engine explicitly below.
+  final previousPlatform = debugDefaultTargetPlatformOverride;
+  if (previousPlatform == null) debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+  addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
   usePhoneView(tester);
   mockClipboard(tester);
   await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
@@ -589,6 +596,38 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.send));
     await pumpFrames(tester);
     expect(harness.sessions.creates, 0, reason: 'A message must not be discarded or sent while NOVA Core is missing');
+  });
+
+
+  testWidgets('Android opens NOVA AI inside the primary chat screen', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final harness = ChatHarness(connected: false);
+    await pumpScreen(tester, harness);
+
+    expect(find.text('NOVA AI'), findsOneWidget);
+    expect(find.byType(NovaLocalChatPanel), findsOneWidget);
+    expect(find.text('Xin chào, mình là NOVA'), findsOneWidget);
+    expect(find.text('Tải và bật NOVA AI · 533 MB'), findsOneWidget);
+    expect(find.byType(NovaMascotMotion), findsWidgets);
+    expect(find.text('NOVA Core chưa kết nối'), findsNothing);
+  });
+
+  testWidgets('Android keeps the draft until the NOVA model is ready', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final harness = ChatHarness(connected: false);
+    await pumpScreen(tester, harness);
+
+    await tester.enterText(find.byType(TextField), 'Xin chào NOVA');
+    await tester.pump();
+    await tester.tap(find.byIcon(AppIcons.send));
+    await pumpFrames(tester, 3);
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'Xin chào NOVA');
+    expect(harness.sessions.creates, 0);
+    expect(find.byType(NovaLocalChatPanel), findsOneWidget);
   });
 
   group('conversation', () {
