@@ -212,7 +212,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('settings-language')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('language-option-vi')));
+    final vietnameseOption = find.byKey(const ValueKey('language-option-vi'));
+    await tester.ensureVisible(vietnameseOption);
+    await tester.pumpAndSettle();
+    await tester.tap(vietnameseOption);
     await tester.pumpAndSettle();
     prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(AppLanguageController.prefsKey), 'vi');
