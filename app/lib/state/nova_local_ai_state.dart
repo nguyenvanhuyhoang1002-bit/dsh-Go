@@ -97,7 +97,7 @@ class NovaLocalAiController extends Notifier<NovaLocalAiState> {
 
     LlamaEngine? candidate;
     try {
-      candidate = await LlamaEngine.load(
+      final loadedEngine = await LlamaEngine.load(
         LlamaModel(ModelSource.parse(modelUri)),
         params: const ModelParams(
           contextSize: 2048,
@@ -109,14 +109,17 @@ class NovaLocalAiController extends Notifier<NovaLocalAiState> {
           state = state.copyWith(downloadProgress: progress.fraction);
         },
       );
+      candidate = loadedEngine;
       if (!ref.mounted) {
-        await candidate.dispose();
+        await loadedEngine.dispose();
+        candidate = null;
         return;
       }
 
-      _engine = candidate;
-      _session = ChatSession(
-        candidate,
+      // Build the session before transferring ownership to the provider so a
+      // constructor failure cannot leave a native engine allocated.
+      final loadedSession = ChatSession(
+        loadedEngine,
         maxContextTokens: 2048,
         systemPrompt:
             'Bạn là NOVA, trợ lý AI riêng chạy trực tiếp trên điện thoại. '
@@ -126,6 +129,9 @@ class NovaLocalAiController extends Notifier<NovaLocalAiState> {
             'chỉ nói đã thực hiện hành động khi công cụ tương ứng thực sự xác nhận. '
             'Khi không chắc chắn, hãy nói rõ giới hạn và đề nghị cách kiểm chứng an toàn.',
       );
+      _engine = loadedEngine;
+      _session = loadedSession;
+      candidate = null;
       state = state.copyWith(
         isReady: true,
         isLoading: false,
@@ -133,8 +139,10 @@ class NovaLocalAiController extends Notifier<NovaLocalAiState> {
         clearError: true,
       );
     } catch (error) {
-      if (candidate != null && !identical(candidate, _engine)) {
-        await candidate.dispose();
+      final failedEngine = candidate;
+      candidate = null;
+      if (failedEngine != null && !identical(failedEngine, _engine)) {
+        await failedEngine.dispose();
       }
       if (!ref.mounted) return;
       state = state.copyWith(
@@ -165,7 +173,21 @@ class NovaLocalAiController extends Notifier<NovaLocalAiState> {
     final completion = Completer<bool>();
     _activeCompletion = completion;
     try {
-      _activeSubscription = session.create([LlamaTextContent(text)]).listen(
+      _activeSubscription = session.create(
+        [LlamaTextContent(text)],
+        // Qwen3.5 0.8B is a compact phone model. Keep replies bounded and
+        // disable reasoning traces so the main chat returns useful answers
+        // without spending the whole token budget on internal thinking.
+        params: const GenerationParams(
+          maxTokens: 512,
+          temp: 1.0,
+          topK: 20,
+          topP: 1.0,
+          presencePenalty: 2.0,
+          penalty: 1.0,
+        ),
+        enableThinking: false,
+      ).listen(
         (chunk) {
           if (!ref.mounted || turn != _generation) return;
           final messages = [...state.messages];
