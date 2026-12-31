@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../desktop/platform.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../pets/pet_signals.dart' show petTakesWhaleProvider;
 import '../../state/slim_mode_state.dart' show SlimFeature;
+import '../../ui_config/ui_config.dart' show UiHideItem, uiHiddenProvider;
 import '../common/expand_reveal.dart';
 import '../common/fade_in.dart';
 import '../common/pressable.dart';
@@ -13,6 +17,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'empty_actions.dart';
 import 'widgets/stream_row.dart' show StreamChevron;
+import '../shell/brand_mark.dart';
 import '../shell/nova_mascot_motion.dart';
 
 /// 一条建议:一枚带色底的线性小图标 + 标题 + 一行说明,点了把 [prompt] 填进输入条
@@ -373,19 +378,49 @@ class ChatEmptyState extends StatelessWidget {
                     child: onLine(Align(alignment: blockAlign, child: hero)),
                   ),
                 )
-              else
+              else if (emptySpec.heroStyle != ThemeHeroStyle.hidden)
                 enter(
-                  Padding(
-                    padding: EdgeInsets.only(bottom: compact ? 8 : 12),
-                    child: onLine(
-                      Align(
-                        alignment: blockAlign,
-                        child: NovaMascotMotion(
-                          height: compact ? 88 : 112,
-                          mood: NovaMascotMood.idle,
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final hideWhaleTail = ref.watch(uiHiddenProvider(UiHideItem.whaleTail));
+                      final rendersWhaleTail = switch (emptySpec.heroStyle) {
+                        ThemeHeroStyle.whale || ThemeHeroStyle.badge => true,
+                        ThemeHeroStyle.glyph || ThemeHeroStyle.seal => emptySpec.heroGlyph == null,
+                        ThemeHeroStyle.customImage => themeStyle.folderPath == null || emptySpec.heroImage == null,
+                        ThemeHeroStyle.hidden => true,
+                      };
+                      if (hideWhaleTail && rendersWhaleTail) {
+                        return const SizedBox.shrink();
+                      }
+                      return AnimatedOpacity(
+                        opacity: 1, // Keep NOVA's main animated rabbit visible above the composer pet.
+                        duration: AppMotion.of(context, AppMotion.standard),
+                        curve: AppMotion.std,
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            bottom: compact
+                                ? 8
+                                : switch (emptySpec.heroStyle) {
+                                    ThemeHeroStyle.badge || ThemeHeroStyle.seal => 18,
+                                    _ => 12,
+                                  },
+                          ),
+                          child: onLine(
+                            Align(
+                              alignment: blockAlign,
+                              child: _buildHero(
+                                context,
+                                theme,
+                                themeStyle,
+                                emptySpec,
+                                compact: compact,
+                                hideWhaleTail: hideWhaleTail,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
               enter(
@@ -459,6 +494,82 @@ class ChatEmptyState extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildHero(
+    BuildContext context,
+    ThemeData theme,
+    DshThemeStyle themeStyle,
+    ThemeEmptyStateSpec emptySpec, {
+    bool compact = false,
+    bool hideWhaleTail = false,
+  }) {
+    final scheme = theme.colorScheme;
+    final scale = emptySpec.heroScale;
+    Widget badge() => hideWhaleTail
+        ? const SizedBox.shrink()
+        : DecoratedBox(
+            decoration: ShapeDecoration(
+              color: scheme.primaryContainer,
+              shape: themeStyle.pack == null ? AppShape.card : themeStyle.cardShape(),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all((compact ? 8 : 10) * scale),
+              child: BrandMark(size: (compact ? 20 : 26) * scale),
+            ),
+          );
+    final glyph = emptySpec.heroGlyph;
+    // Display type carries the pack's heading font, weight and tracking.
+    TextStyle glyphStyle(double size, Color color) =>
+        theme.textTheme.displaySmall!.copyWith(fontSize: size * scale, height: 1.1, color: color);
+    return switch (emptySpec.heroStyle) {
+      ThemeHeroStyle.whale => NovaMascotMotion(
+        // The original rabbit stays unchanged; only its idle motion is animated.
+        height: (compact ? 72 : 96) * scale,
+        mood: NovaMascotMood.idle,
+      ),
+      ThemeHeroStyle.glyph when glyph != null => Text(glyph, style: glyphStyle(compact ? 32 : 40, scheme.primary)),
+      ThemeHeroStyle.seal when glyph != null => Transform.rotate(
+        angle: -4 * math.pi / 180,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: scheme.primary,
+            shape: themeStyle.shapeFor(const BorderRadius.all(Radius.circular(10))),
+          ),
+          child: SizedBox.square(
+            dimension: (compact ? 44 : 56) * scale,
+            child: Padding(
+              padding: EdgeInsets.all(8 * scale),
+              child: FittedBox(
+                child: Text(
+                  // Four characters stack two by two, as a seal is cut.
+                  glyph.runes.length == 4
+                      ? '${String.fromCharCodes(glyph.runes.take(2))}\n${String.fromCharCodes(glyph.runes.skip(2))}'
+                      : glyph,
+                  textAlign: TextAlign.center,
+                  style: glyphStyle(24, scheme.onPrimary),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      ThemeHeroStyle.badge || ThemeHeroStyle.glyph || ThemeHeroStyle.seal => badge(),
+      ThemeHeroStyle.customImage =>
+        (themeStyle.folderPath != null && emptySpec.heroImage != null)
+            ? ClipRRect(
+                borderRadius: themeStyle.scaledBorderRadius(AppShape.md),
+                child: Image.file(
+                  File('${themeStyle.folderPath}/${emptySpec.heroImage}'),
+                  key: ValueKey('${themeStyle.folderPath}/${emptySpec.heroImage}#${themeStyle.assetRevision}'),
+                  height: (compact ? 48 : 64) * scale,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => badge(),
+                ),
+              )
+            : badge(),
+      ThemeHeroStyle.hidden => const SizedBox.shrink(),
+    };
   }
 
   Widget _suggestionsBlock(int order, List<String> tipList, bool editorial) => Column(
