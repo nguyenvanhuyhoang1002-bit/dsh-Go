@@ -52,7 +52,7 @@ jobs:
       - name: Resolve Flutter dependencies
         working-directory: app
         run: |
-          flutter pub get --enforce-lockfile
+          flutter pub get
           printf '%s\n%s\n' "sdk.dir=$ANDROID_HOME" "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
 
       - name: Generate localized Flutter catalogs
