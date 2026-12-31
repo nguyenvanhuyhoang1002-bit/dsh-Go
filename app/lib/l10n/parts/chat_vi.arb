@@ -31,5 +31,15 @@
   "chatSwitchModel": "Đổi mô hình",
   "chatTimelineEmpty": "Chưa có tiến trình công việc",
   "chatTimelineNoteSend": "Gửi",
-  "chatTimelineUnavailable": "Máy chủ này không hỗ trợ thay đổi tiến trình từ điện thoại"
+  "chatTimelineUnavailable": "Máy chủ này không hỗ trợ thay đổi tiến trình từ điện thoại",
+  "chatImageOffline": "Chưa kết nối NOVA Core",
+  "chatTimelinePauseHint": "NOVA sẽ dừng ở điểm an toàn và giữ lại tiến trình đã hoàn thành",
+  "chatTimelineResumeHint": "NOVA sẽ tiếp tục từ nơi đã dừng",
+  "chatTimelineDiscussHint": "Đã lưu vào dòng thời gian; NOVA sẽ đọc và phản hồi ở điểm an toàn",
+  "chatTimelineNoteHint": "NOVA cần biết thêm điều gì?",
+  "chatTimelineAsked": "NOVA sẽ xử lý yêu cầu này ở bước an toàn tiếp theo",
+  "chatTimelineNoted": "Đã gửi ghi chú cho NOVA",
+  "chatTimelineSavedOnly": "Đã lưu vào dòng thời gian nhưng NOVA chưa nhận được. Bạn có thể gửi lại sau.",
+  "chatTimelineReceiptWaiting": "Đang chờ NOVA",
+  "chatTimelineAwaitingReply": "Đang chờ NOVA"
 }
