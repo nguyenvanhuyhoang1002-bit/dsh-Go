@@ -84,8 +84,15 @@ class LauncherManifestTest {
                     .findAll(adaptive).associate { it.groupValues[1] to (it.groupValues[2] to it.groupValues[3]) }
                 assertEquals(name, setOf("background", "foreground", "monochrome"), layers.keys)
                 for ((type, res) in layers.values) {
-                    if (type == "drawable") assertTrue(res, File(main, "res/drawable/$res.xml").exists())
-                    else for (d in DENSITIES) assertTrue("$d/$res", File(main, "res/mipmap-$d/$res.png").exists())
+                    if (type == "drawable") {
+                        // NOVA's monochrome rabbit is a raster mask in drawable-nodpi;
+                        // gradient backgrounds remain vector XML drawables.
+                        assertTrue(
+                            res,
+                            File(main, "res/drawable/$res.xml").exists() ||
+                                File(main, "res/drawable-nodpi/$res.png").exists(),
+                        )
+                    } else for (d in DENSITIES) assertTrue("$d/$res", File(main, "res/mipmap-$d/$res.png").exists())
                 }
                 for (d in DENSITIES) assertTrue("$d/$name", File(main, "res/mipmap-$d/$name.png").exists())
             }
