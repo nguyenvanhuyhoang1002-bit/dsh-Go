@@ -43,5 +43,9 @@
   "engineProviderAlreadyAdded": "Đã thêm",
   "engineProviderReady": "Sẵn sàng",
   "engineProviderMissingKey": "Thiếu API key",
-  "engineProviderMisconfigured": "Cấu hình không hợp lệ"
+  "engineProviderMisconfigured": "Cấu hình không hợp lệ",
+  "engineAccountReturnToDsh": "Quay lại NOVA sau khi đăng nhập",
+  "engineAccountBrowserFact": "Đăng nhập trong trình duyệt. NOVA không bao giờ thấy mật khẩu của bạn.",
+  "engineSettingsVersionRequired": "Yêu cầu NOVA Core phiên bản 0.2.1 trở lên",
+  "engineProvidersUnavailableBody": "Máy chủ hiện không cung cấp cài đặt nhà cung cấp tùy chỉnh. Thường là do tiện ích mô hình chưa khởi chạy, chẳng hạn một cấu hình mô hình được nhập không hợp lệ. Cũng có thể NOVA Core trên máy chủ quá cũ. Hãy kiểm tra trang Tiện ích để tìm tiện ích bị lỗi hoặc khởi động lại Core rồi thử lại."
 }
