@@ -17,7 +17,7 @@ void main() {
   });
 
   group('AppLocale.resolve', () {
-    test('a fixed choice wins over the system for all 6 locales', () {
+    test('a fixed choice wins over the system for all 7 locales', () {
       expect(AppLocale.resolve(AppLocale.en, const [Locale('zh', 'CN')]), AppLocale.en);
       expect(AppLocale.resolve(AppLocale.zhCN, const [Locale('en', 'US')]), AppLocale.zhCN);
       expect(AppLocale.resolve(AppLocale.ja, const [Locale('zh', 'CN')]), AppLocale.ja);
@@ -51,7 +51,7 @@ void main() {
   });
 
   group('AppLanguage', () {
-    test('parses all 7 options and defaults unknown values to system', () {
+    test('parses all 8 options and defaults unknown values to system', () {
       expect(AppLanguage.parse('system'), AppLanguage.system);
       expect(AppLanguage.parse('zh'), AppLanguage.zh);
       expect(AppLanguage.parse('en'), AppLanguage.en);
