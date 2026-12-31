@@ -224,18 +224,33 @@ def main(argv):
         data = {}
         for lang in langs:
             p = os.path.join(PARTS, f'{area}_{lang}.arb')
-            vi_fallback = lang == 'vi' and not os.path.exists(p)
-            if vi_fallback:
-                # Vietnamese is a supported app language. Areas without a curated
-                # translation use the English source rather than blocking the build.
-                p = os.path.join(PARTS, f'{area}_en.arb')
-            if not os.path.exists(p):
-                errors.append(f'{area}: missing {area}_{lang}.arb')
-                data[lang] = OrderedDict()
-                continue
-            data[lang] = load(p)
-            if vi_fallback and '@@locale' in data[lang]:
+            vi_file = lang == 'vi'
+            vi_path = p
+            vi_translation = os.path.exists(vi_path) if vi_file else False
+            if vi_file:
+                # Vietnamese translations may be curated incrementally. Start
+                # with the complete English catalog, then overlay translated keys.
+                # This keeps untranslated controls readable while preserving all
+                # keys and placeholder metadata required by gen-l10n.
+                english_path = os.path.join(PARTS, f'{area}_en.arb')
+                if not os.path.exists(english_path):
+                    errors.append(f'{area}: missing {area}_en.arb')
+                    data[lang] = OrderedDict()
+                    continue
+                data[lang] = load(english_path)
+                if vi_translation:
+                    translated = load(vi_path)
+                    translated_locale = translated.get('@@locale')
+                    if translated_locale not in (None, 'vi'):
+                        errors.append(f'{area}: vi: @@locale must equal "vi"')
+                    data[lang].update(translated)
                 data[lang]['@@locale'] = 'vi'
+            else:
+                if not os.path.exists(p):
+                    errors.append(f'{area}: missing {area}_{lang}.arb')
+                    data[lang] = OrderedDict()
+                    continue
+                data[lang] = load(p)
             errors += [f'{area}: {e}' for e in metadata_errors(data[lang], lang)]
             if '@@locale' in data[lang] and data[lang]['@@locale'] != lang:
                 errors.append(f'{area}: {lang}: @@locale must equal "{lang}"')
