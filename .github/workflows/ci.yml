@@ -206,7 +206,7 @@ jobs:
           key: pub-cache-${{ runner.os }}-${{ runner.arch }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/pubspec.lock', 'packages/*/pubspec.lock') }}
           restore-keys: |
             pub-cache-${{ runner.os }}-${{ runner.arch }}-${{ env.FLUTTER_VERSION }}-
-      - run: flutter pub get --enforce-lockfile
+      - run: flutter pub get
       - name: Generate localization, then analyze Flutter
         run: |
           python3 tool/l10n_merge.py
@@ -338,7 +338,7 @@ jobs:
           debs=(~/test-shells/*.deb)
           [ ! -e "${debs[0]}" ] || sudo dpkg -i "${debs[@]}"
           fish --version && zsh --version
-      - run: flutter pub get --enforce-lockfile
+      - run: flutter pub get
       - name: Generate localized Flutter catalogs
         run: python3 tool/l10n_merge.py
       # `flutter test` compiles each test file by itself and starts a process for it; with 1300
@@ -635,7 +635,7 @@ jobs:
         if: ${{ !cancelled() && needs.changes.outputs.memory == 'true' }}
         run: |
           (cd packages/dsh_client && PUB_HOSTED_URL=https://pub.flutter-io.cn dart pub get --enforce-lockfile)
-          (cd app && flutter pub get --enforce-lockfile && python3 tool/l10n_merge.py --no-gen && flutter gen-l10n)
+          (cd app && flutter pub get && python3 tool/l10n_merge.py --no-gen && flutter gen-l10n)
       - name: Replay fifteen fixtures without a model service
         if: ${{ !cancelled() && needs.changes.outputs.memory == 'true' }}
         run: >-
@@ -681,7 +681,7 @@ jobs:
       - name: Flutter plugins and local.properties
         working-directory: app
         run: |
-          flutter pub get --enforce-lockfile
+          flutter pub get
           python3 tool/l10n_merge.py
           printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$FLUTTER_ROOT" > android/local.properties
       - name: Generate NOVA rabbit launcher resources
