@@ -130,6 +130,13 @@ class MergeCliTest(MergeFixture):
         vi = json.loads((self.parts.parent / 'app_vi.arb').read_text(encoding='utf-8'))
         self.assertEqual(vi, {'@@locale': 'vi', 'title': 'Title'})
 
+    def test_partial_vietnamese_part_falls_back_per_key(self):
+        self.write('vi', {'title': 'Tiêu đề'})
+        result = self.run_cli('--no-gen')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        vi = json.loads((self.parts.parent / 'app_vi.arb').read_text(encoding='utf-8'))
+        self.assertEqual(vi, {'@@locale': 'vi', 'title': 'Tiêu đề'})
+
     def test_duplicate_message_key_is_not_silently_overwritten(self):
         (self.parts / 'probe_en.arb').write_text('{"title":"Correct","title":"Wrong"}', encoding='utf-8')
         self.assert_rejected_without_writes('duplicate key "title"')
