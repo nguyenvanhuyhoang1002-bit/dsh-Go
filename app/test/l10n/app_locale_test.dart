@@ -54,6 +54,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await AppLanguageController.load();
     expect(AppLanguageController.initial, AppLanguage.vi);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(AppLanguageController.prefsKey), 'vi');
   });
 
   group('AppLanguage', () {
