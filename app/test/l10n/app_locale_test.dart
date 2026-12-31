@@ -178,7 +178,7 @@ void main() {
     expect(text, '取消');
   });
 
-  testWidgets('the language picker lists all 7 options and stores the choice', (tester) async {
+  testWidgets('the language picker lists all 8 options and stores the choice', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       ProviderScope(
@@ -194,7 +194,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('settings-language')));
     await tester.pumpAndSettle();
 
-    for (final label in const ['跟随系统', '简体中文', 'English', '日本語', 'Русский', 'Español', '한국어']) {
+    for (final label in const ['跟随系统', '简体中文', 'English', '日本語', 'Русский', 'Español', '한국어', 'Tiếng Việt']) {
       expect(find.text(label), findsWidgets, reason: label);
     }
 
@@ -209,5 +209,12 @@ void main() {
     await tester.pumpAndSettle();
     prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(AppLanguageController.prefsKey), 'ja');
+
+    await tester.tap(find.byKey(const ValueKey('settings-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('language-option-vi')));
+    await tester.pumpAndSettle();
+    prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(AppLanguageController.prefsKey), 'vi');
   });
 }
