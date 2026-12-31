@@ -68,7 +68,7 @@ jobs:
           sudo fc-cache -f
 
       - name: Resolve dependencies
-        run: flutter pub get --enforce-lockfile
+        run: flutter pub get
 
 
       - name: Generate localized Flutter catalogs
