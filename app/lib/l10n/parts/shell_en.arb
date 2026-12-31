@@ -221,7 +221,7 @@
   "shellConfigReservedKey": "Used by the system or keyboard",
   "shellConfigDuplicateShortcut": "Duplicates {pointer}",
   "shellConfigSlotName": "Invalid slot name format",
-  "shellConfigUnknownSlot": "This slot isn’t in DSH yet, kept for later",
+  "shellConfigUnknownSlot": "This slot isn’t in NOVA Core yet, kept for later",
   "shellConfigUnseatableSlot": "Plugins aren’t supported here",
   "shellConfigPackageName": "Invalid package name format",
   "shellConfigActionNoun": "action",
@@ -302,7 +302,7 @@
       }
     }
   },
-  "autoResumeWaitingBody": "Pick them up and DSH carries on where it stopped",
+  "autoResumeWaitingBody": "Pick them up and NOVA Core carries on where it stopped",
   "autoResumeMoving": "{count, plural, =1{Bringing 1 session back} other{Bringing {count} sessions back}}",
   "@autoResumeMoving": {
     "placeholders": {
