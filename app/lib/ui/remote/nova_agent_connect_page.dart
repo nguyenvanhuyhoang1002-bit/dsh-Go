@@ -142,7 +142,7 @@ class _NovaAgentConnectPageState extends ConsumerState<NovaAgentConnectPage> {
           const Padding(
             padding: EdgeInsets.fromLTRB(24, 12, 24, 28),
             child: Text(
-              'Chưa có AI Agent nào được kết nối. Hãy mở DSH Go trên máy tính và quét mã QR ghép nối tại đây.',
+              'Chưa có AI Agent nào được kết nối. Hãy mở NOVA trên máy tính và quét mã QR ghép nối tại đây.',
               textAlign: TextAlign.center,
             ),
           ),
