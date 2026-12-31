@@ -8,6 +8,14 @@ on:
       - 'app/test/**'
       - 'app/android/**'
       - '.github/workflows/nova-function-tests.yml'
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - 'app/lib/**'
+      - 'app/test/**'
+      - 'app/android/**'
+      - '.github/workflows/nova-function-tests.yml'
   workflow_dispatch:
 
 permissions:
