@@ -10,7 +10,7 @@ import java.util.Locale
  * Native text in the language the app shows (设置 → 语言), not the system's.
  *
  * The Flutter side stores the choice in SharedPreferences as `app_language`
- * (`system` / `zh` / `en` / `ja` / `ru` / `es` / `ko` / `vi`, lib/state/locale_state.dart);
+ * (`system` / `zh` / `en` / `ja` / `ru` / `es` / `ko` / `vi` / `vi`, lib/state/locale_state.dart);
  * here it is `flutter.app_language` in `FlutterSharedPreferences`. `values/` holds
  * English, and `values-{zh,ja,ru,es,ko}/` hold the localized catalogs, so "follow the
  * system" is plain Android resource resolution with English fallback for unsupported
