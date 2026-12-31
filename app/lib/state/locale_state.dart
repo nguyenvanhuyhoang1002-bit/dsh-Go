@@ -48,7 +48,14 @@ class AppLanguageController extends Notifier<AppLanguage> {
   static Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      initial = prefs.containsKey(prefsKey) ? AppLanguage.parse(prefs.getString(prefsKey)) : AppLanguage.vi;
+      if (prefs.containsKey(prefsKey)) {
+        initial = AppLanguage.parse(prefs.getString(prefsKey));
+      } else {
+        // NOVA starts in Vietnamese on fresh installs; persist it so native
+        // Android notifications and the Flutter UI use the same locale.
+        initial = AppLanguage.vi;
+        await prefs.setString(prefsKey, AppLanguage.vi.name);
+      }
     } catch (_) {
       // Unreadable prefs: follow the system.
     }
