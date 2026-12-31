@@ -5,7 +5,7 @@
   "shellRuntimeIncomplete": "Cài đặt chưa hoàn tất",
   "shellRuntimeFilesKept": "Các cuộc trò chuyện và tệp của bạn vẫn được giữ",
   "shellRuntimeFirstSetup": "Lần cài đặt đầu tiên có thể mất vài phút",
-  "shellRuntimeContinuing": "Sẽ tiếp tục ngay sau đây",
+  "shellRuntimeContinuing": "NOVA sẽ tiếp tục ngay sau đây",
   "shellRuntimeRestoreFailed": "Không thể khôi phục nội dung đã lưu",
   "shellRuntimeExtractFailed": "Không thể giải nén tệp",
   "shellInstallLogs": "Nhật ký cài đặt",
