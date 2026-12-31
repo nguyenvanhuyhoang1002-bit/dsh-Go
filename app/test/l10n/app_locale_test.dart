@@ -50,6 +50,12 @@ void main() {
     });
   });
 
+  test('a fresh install defaults to Vietnamese unless a language was already saved', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppLanguageController.load();
+    expect(AppLanguageController.initial, AppLanguage.vi);
+  });
+
   group('AppLanguage', () {
     test('parses all 8 options and defaults unknown values to system', () {
       expect(AppLanguage.parse('system'), AppLanguage.system);
