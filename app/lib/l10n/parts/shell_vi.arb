@@ -19,5 +19,12 @@
   "shellStartEngine": "Khởi động NOVA Core",
   "shellHostReconnecting": "Đang kết nối lại với “{name}”…",
   "shellHostConnecting": "Đang kết nối với “{name}”…",
-  "shellHostChatsAfterConnecting": "Cuộc trò chuyện trên máy chủ này sẽ xuất hiện sau khi kết nối"
+  "shellHostChatsAfterConnecting": "Cuộc trò chuyện trên máy chủ này sẽ xuất hiện sau khi kết nối",
+  "shellConnectDeepSeek": "Kết nối DeepSeek",
+  "shellConnectDeepSeekMessage": "Đăng nhập DeepSeek để bắt đầu. Không cần API key.",
+  "shellAccountSignInUnsupported": "NOVA Core hiện không hỗ trợ đăng nhập tài khoản.",
+  "shellSignInDeepSeek": "Đăng nhập bằng DeepSeek",
+  "shellUseApiKey": "Sử dụng API key",
+  "shellOtherProviders": "Nhà cung cấp khác",
+  "shellSetUpLater": "Thiết lập sau"
 }
