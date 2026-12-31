@@ -42,13 +42,13 @@ class AppLanguageController extends Notifier<AppLanguage> {
   /// What the app starts with: [load] fills it in before runApp so the first
   /// frame is already in the chosen language. Tests pin zh
   /// (test/flutter_test_config.dart).
-  static AppLanguage initial = AppLanguage.system;
+  static AppLanguage initial = AppLanguage.vi;
 
   /// Reads the stored choice into [initial].
   static Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      initial = AppLanguage.parse(prefs.getString(prefsKey));
+      initial = prefs.containsKey(prefsKey) ? AppLanguage.parse(prefs.getString(prefsKey)) : AppLanguage.vi;
     } catch (_) {
       // Unreadable prefs: follow the system.
     }
