@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="background_gate_checking">Đang kết nối kênh màn hình nền…</string>
+    <string name="background_setup_old_service">Dịch vụ nền cũ từ trước khi cập nhật ứng dụng vẫn đang chạy và không thể thay thế. Hãy dừng dịch vụ NOVA trong Shizuku rồi kết nối lại.</string>
+    <string name="background_setup_bind_timeout">Kết nối Shizuku đã hết thời gian chờ. Hãy kiểm tra Shizuku đang chạy rồi kết nối lại.</string>
+    <string name="background_setup_unbind_wait">Kết nối cũ vẫn đang đóng. Hãy kết nối lại sau ít phút.</string>
+    <string name="background_setup_unbind_failed">Không thể giải phóng kết nối cũ. Hãy khởi động lại dịch vụ NOVA trong Shizuku.</string>
+    <string name="background_setup_bind_failed">Không thể kết nối dịch vụ nền Shizuku. Hãy kết nối lại.</string>
+</resources>
