@@ -25,6 +25,7 @@ import 'package:dsh_app/ui/chat/dock/dock_stack.dart' show DockStackMetrics;
 import 'package:dsh_app/ui/chat/widgets/auto_approve_pill.dart';
 import 'package:dsh_app/ui/chat/widgets/permission_pill.dart' show StripRiskChip;
 import 'package:dsh_app/ui/shell/sessions_drawer.dart';
+import 'package:dsh_app/ui/shell/nova_mascot_motion.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
@@ -569,6 +570,25 @@ void main() {
       await pumpFrames(tester);
       expect(harness.sessions.creates, 0);
     });
+  });
+
+  testWidgets('Vietnamese new chat shows NOVA Core recovery and the animated rabbit', (tester) async {
+    AppLocale.use(AppLocale.vi);
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    final harness = ChatHarness(connected: false);
+    await pumpScreen(tester, harness);
+
+    expect(find.text('NOVA Core chưa kết nối'), findsWidgets);
+    expect(find.text('Điện thoại chưa cài NOVA Core'), findsOneWidget);
+    expect(find.text('Cài NOVA Core'), findsOneWidget);
+    expect(find.text('Nhắn tin cho NOVA…'), findsOneWidget);
+    expect(find.byType(NovaMascotMotion), findsWidgets);
+
+    await tester.enterText(find.byType(TextField), 'Xin chào NOVA');
+    await tester.pump();
+    await tester.tap(find.byIcon(AppIcons.send));
+    await pumpFrames(tester);
+    expect(harness.sessions.creates, 0, reason: 'A message must not be discarded or sent while NOVA Core is missing');
   });
 
   group('conversation', () {
