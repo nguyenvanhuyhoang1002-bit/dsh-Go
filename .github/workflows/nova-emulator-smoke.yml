@@ -7,6 +7,13 @@ on:
       - 'app/**'
       - 'tooling/build-apk.sh'
       - '.github/workflows/nova-emulator-smoke.yml'
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'app/**'
+      - 'tooling/build-apk.sh'
+      - '.github/workflows/nova-emulator-smoke.yml'
   workflow_dispatch:
 
 permissions:
@@ -81,6 +88,9 @@ jobs:
             PACKAGE="com.nova.mobileassistant"
 
             adb install -r "$APK"
+            adb shell cmd locale set-app-locales "$PACKAGE" --locales vi-VN --user 0
+            LOCALE_STATE="$(adb shell cmd locale get-app-locales "$PACKAGE" --user 0 | tr -d '\r')"
+            grep -qi "vi" <<<"$LOCALE_STATE"
             adb shell pm grant "$PACKAGE" android.permission.CAMERA || true
             adb shell am force-stop "$PACKAGE"
             adb shell monkey -p "$PACKAGE" 1
