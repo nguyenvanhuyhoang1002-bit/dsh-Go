@@ -1,0 +1,23 @@
+{
+  "shellRuntimeUpdating": "Đang cập nhật NOVA Core",
+  "shellRuntimePreparing": "Đang chuẩn bị NOVA Core",
+  "shellRuntimeReady": "Sẵn sàng",
+  "shellRuntimeIncomplete": "Cài đặt chưa hoàn tất",
+  "shellRuntimeFilesKept": "Các cuộc trò chuyện và tệp của bạn vẫn được giữ",
+  "shellRuntimeFirstSetup": "Lần cài đặt đầu tiên có thể mất vài phút",
+  "shellRuntimeContinuing": "Sẽ tiếp tục ngay sau đây",
+  "shellRuntimeRestoreFailed": "Không thể khôi phục nội dung đã lưu",
+  "shellRuntimeExtractFailed": "Không thể giải nén tệp",
+  "shellInstallLogs": "Nhật ký cài đặt",
+  "shellRuntimeLocalOnly": "Mọi hoạt động chạy trên điện thoại này",
+  "shellEngineNotRunning": "NOVA Core chưa chạy",
+  "shellHostNotConnected": "Chưa kết nối với “{name}”",
+  "shellSearchAfterConnecting": "Kết nối để tìm kiếm",
+  "shellWorkspaceNoChats": "Chưa có cuộc trò chuyện nào",
+  "shellWorkspaceNewChatsHint": "Các cuộc trò chuyện mới sẽ xuất hiện ở đây. Những cuộc trò chuyện cũ vẫn được giữ trong mục Tất cả cuộc trò chuyện.",
+  "shellNewChatsHint": "Cuộc trò chuyện mới sẽ xuất hiện ở đây",
+  "shellStartEngine": "Khởi động NOVA Core",
+  "shellHostReconnecting": "Đang kết nối lại với “{name}”…",
+  "shellHostConnecting": "Đang kết nối với “{name}”…",
+  "shellHostChatsAfterConnecting": "Cuộc trò chuyện trên máy chủ này sẽ xuất hiện sau khi kết nối"
+}
