@@ -9,7 +9,7 @@ on:
       - '.github/workflows/nova-emulator-smoke.yml'
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited]
     paths:
       - 'app/**'
       - 'tooling/build-apk.sh'
