@@ -556,11 +556,12 @@ void main() {
       expect(containerOf(tester).read(pendingModelProvider), isNull);
     });
 
-    testWidgets('disconnected: hint shown and nothing is sent', (tester) async {
+    testWidgets('missing local runtime offers installation and does not send', (tester) async {
       final harness = ChatHarness(connected: false);
       await pumpScreen(tester, harness);
       expect(find.text('连接引擎后即可发送'), findsOneWidget);
-      expect(find.text('引擎未连接'), findsOneWidget);
+      expect(find.text('本机未安装运行环境'), findsOneWidget);
+      expect(find.text('安装运行环境'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '你好');
       await tester.pump();
