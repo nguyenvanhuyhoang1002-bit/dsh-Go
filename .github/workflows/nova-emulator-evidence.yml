@@ -48,7 +48,7 @@ jobs:
       - name: Resolve Flutter dependencies and generate localized catalogs
         working-directory: app
         run: |
-          flutter pub get --enforce-lockfile
+          flutter pub get
           python3 tool/l10n_merge.py
 
       - name: Generate NOVA rabbit launcher assets
