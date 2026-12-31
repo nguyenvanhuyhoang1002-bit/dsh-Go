@@ -38,11 +38,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/harness.dart';
 import 'support/sample_chat.dart';
 
-Future<void> pumpScreen(WidgetTester tester, ChatHarness harness, {int frames = 6}) async {
-  // Most tests exercise the DSH computer-Agent backend. Android-specific
-  // tests opt into the on-device NOVA engine explicitly below.
+Future<void> pumpScreen(
+  WidgetTester tester,
+  ChatHarness harness, {
+  int frames = 6,
+  TargetPlatform platform = TargetPlatform.linux,
+}) async {
+  // The default suite exercises DSH; selected tests opt into Android's
+  // on-device NOVA path explicitly.
   final previousPlatform = debugDefaultTargetPlatformOverride;
-  if (previousPlatform == null) debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+  debugDefaultTargetPlatformOverride = platform;
   addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
   usePhoneView(tester);
   mockClipboard(tester);
@@ -600,10 +605,8 @@ void main() {
 
 
   testWidgets('Android opens NOVA AI inside the primary chat screen', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final harness = ChatHarness(connected: false);
-    await pumpScreen(tester, harness);
+    await pumpScreen(tester, harness, platform: TargetPlatform.android);
 
     expect(find.text('NOVA AI'), findsOneWidget);
     expect(find.byType(NovaLocalChatPanel), findsOneWidget);
@@ -614,10 +617,8 @@ void main() {
   });
 
   testWidgets('Android keeps the draft until the NOVA model is ready', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final harness = ChatHarness(connected: false);
-    await pumpScreen(tester, harness);
+    await pumpScreen(tester, harness, platform: TargetPlatform.android);
 
     await tester.enterText(find.byType(TextField), 'Xin chào NOVA');
     await tester.pump();
