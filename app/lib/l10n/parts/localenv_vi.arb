@@ -14,5 +14,6 @@
   "localEnvSignInInstallFirst": "Hãy cài NOVA Core trước",
   "localEnvChooseTitle": "NOVA Core sẽ chạy ở đâu?",
   "localEnvRemoteDetail": "Dùng NOVA Core trên máy tính hoặc máy chủ",
-  "localEnvChooseUseTitle": "Bạn muốn sử dụng NOVA như thế nào?"
+  "localEnvChooseUseTitle": "Bạn muốn sử dụng NOVA như thế nào?",
+  "localEnvUseRemote": "Dùng máy chủ từ xa"
 }
