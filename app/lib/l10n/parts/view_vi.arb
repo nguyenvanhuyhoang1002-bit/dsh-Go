@@ -34,5 +34,17 @@
   "viewTipMidRun": "Bạn có thể gửi tin nhắn khi AI đang làm việc; NOVA sẽ đọc ở bước tiếp theo",
   "viewTipAnswerInline": "Khi NOVA hỏi, hãy nhập câu trả lời vào ô soạn tin nhắn",
   "viewNewChatDefault": "Mặc định",
-  "viewNewChatChange": "Thay đổi"
+  "viewNewChatChange": "Thay đổi",
+  "viewTipSwitchHost": "Chạm vào tên máy chủ ở cuối thanh bên để chuyển sang NOVA trên máy tính",
+  "viewTipShareIn": "Chia sẻ văn bản hoặc hình ảnh từ ứng dụng khác sang NOVA để bắt đầu trò chuyện",
+  "viewContinueHeader": "> Cuộc trò chuyện NOVA được chia sẻ · {value}",
+  "viewShareLinkText": "“{first}” · Cuộc trò chuyện NOVA\n{second}",
+  "viewShareFileHint": "Mở lại và tiếp tục trong NOVA",
+  "viewShareBrandLine": "NOVA trên điện thoại · Quét để tải ứng dụng",
+  "viewShareBrandLineNoQr": "NOVA trên điện thoại",
+  "viewSharePluginTitle": "Tiện ích NOVA “{value}”",
+  "viewShareInstallCommand": "Cài đặt: dsh plugin add {value}",
+  "viewUiDialectWebOnly": "{kind} · Xem trong NOVA Web",
+  "viewUiDialectInvalid": "Khối này hiển thị trong NOVA Web",
+  "viewUiDialectNote": "Hiển thị trong NOVA Web"
 }
