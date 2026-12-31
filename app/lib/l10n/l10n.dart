@@ -49,6 +49,8 @@ abstract final class AppLocale {
 
   static bool get isEnglish => _locale.languageCode == 'en';
 
+  static bool get isVietnamese => _locale.languageCode == 'vi';
+
   /// True when bilingual-only (zh/en) content should fall back to English.
   static bool get usesEnglishFallback => !isChinese;
 
