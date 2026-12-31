@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="companion_widget_label">Phòng đồng hành NOVA</string>
+    <string name="companion_widget_description">Thỏ NOVA ở trên màn hình chính. Nhấn để ghé thăm.</string>
+    <string name="companion_widget_name">Thỏ NOVA</string>
+    <string name="companion_widget_waiting">Đang chờ bạn trong phòng</string>
+    <string name="companion_widget_asleep">Đang ngủ</string>
+</resources>
