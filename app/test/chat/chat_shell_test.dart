@@ -93,13 +93,10 @@ void main() {
       expect(field.controller!.text, defaultSuggestions[1].prompt);
     });
 
-    testWidgets('disconnected: the chips do nothing', (tester) async {
+    testWidgets('missing local runtime shows install state instead of chat suggestions', (tester) async {
       await _pump(tester, ChatHarness(connected: false));
-      expect(find.text('引擎未连接'), findsOneWidget);
-      await tester.tap(find.text(defaultSuggestions[0].label));
-      await tester.pump();
-      final field = tester.widget<TextField>(find.byType(TextField));
-      expect(field.controller!.text, isEmpty);
+      expect(find.text('本机未安装运行环境'), findsOneWidget);
+      expect(find.text(defaultSuggestions[0].label), findsNothing);
     });
   });
 

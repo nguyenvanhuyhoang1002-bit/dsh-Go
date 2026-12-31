@@ -66,7 +66,10 @@ void main() {
   Future<void> choose(WidgetTester tester, AppLanguage language) async {
     await tester.tap(find.byKey(const ValueKey('settings-language')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey('language-option-${language.name}')));
+    final option = find.byKey(ValueKey('language-option-${language.name}'));
+    await tester.ensureVisible(option);
+    await tester.pumpAndSettle();
+    await tester.tap(option);
     await tester.pumpAndSettle();
   }
 
@@ -88,6 +91,19 @@ void main() {
     await choose(tester, AppLanguage.zh);
     expect(find.text('plain 取消'), findsOneWidget);
     expect(AppLocale.current, AppLocale.zhCN);
+  });
+
+  testWidgets('switching to Vietnamese updates the screen and persists the choice', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await pump(tester);
+
+    await choose(tester, AppLanguage.vi);
+    expect(AppLocale.current, AppLocale.vi);
+    expect(find.text('Tiếng Việt'), findsOneWidget);
+    expect(find.text('ctx Hủy'), findsOneWidget);
+    expect(find.text('plain Hủy'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(AppLanguageController.prefsKey), 'vi');
   });
 
   testWidgets('switching to Japanese pins ja_JP glyphs and avoids falling back to Chinese', (tester) async {

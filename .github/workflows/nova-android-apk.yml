@@ -1,0 +1,97 @@
+name: NOVA Android APK
+
+on:
+  push:
+    branches: [nova/branding-android-start]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.47.7'
+  TZ: Asia/Ho_Chi_Minh
+  # The default mirror has intermittently returned 502 during CI. Use the
+  # official Google, Maven Central and Gradle Plugin Portal repositories.
+  DSH_MAVEN_MIRRORS: "0"
+
+jobs:
+  build:
+    name: Build NOVA Android arm64 APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Resolve Flutter dependencies
+        working-directory: app
+        run: |
+          flutter pub get
+          printf '%s\n%s\n' "sdk.dir=$ANDROID_HOME" "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
+
+
+      - name: Generate localized Flutter catalogs
+        working-directory: app
+        run: python3 tool/l10n_merge.py
+
+      - name: Analyze Dart before packaging
+        working-directory: app
+        run: flutter analyze --no-pub
+
+      - name: Generate native NOVA rabbit launcher icons
+        run: |
+          python3 -m venv "$RUNNER_TEMP/nova-launcher-venv"
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" -m pip install --disable-pip-version-check --quiet Pillow
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" tooling/brand-nova-launcher.py
+
+      - name: Build NOVA debug APK for arm64
+        run: tooling/build-apk.sh --debug -f arm64 --no-companion --build-name 2.3.3
+
+      - name: Verify APK exists and Android package metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/app/outputs/flutter-apk/app-arm64-debug.apk"
+          test -s "$APK"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK is unavailable}}"
+          build_tools="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          aapt="$build_tools/aapt"
+          if [[ ! -x "$aapt" ]]; then aapt="$build_tools/aapt2"; fi
+          badging="$("$aapt" dump badging "$APK")"
+          grep -Fq "name='com.nova.mobileassistant'" <<<"$badging"
+          grep -Fq "application-label:'NOVA'" <<<"$badging"
+          mkdir -p dist
+          cp "$APK" dist/NOVA-2.3.3-arm64-debug.apk
+          (cd dist && sha256sum NOVA-2.3.3-arm64-debug.apk > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - name: Upload installable APK and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-android-arm64-debug
+          path: |
+            dist/NOVA-2.3.3-arm64-debug.apk
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

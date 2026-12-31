@@ -2,6 +2,7 @@ import 'package:dsh_app/desktop/platform.dart';
 import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
+import 'package:dsh_app/state/onboarding_state.dart';
 import 'package:dsh_app/ui/onboarding/runtime_setup_page.dart';
 import 'package:dsh_app/ui/shell/root_gate.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +45,7 @@ void main() {
     usePhoneSurface(tester);
     await tester.pumpWidget(
       goldenApp(
-        home: const RootGate(home: Scaffold(body: Text('home'))),
+        home: const RootGate(enableOnboarding: true, home: Scaffold(body: Text('home'))),
         brightness: Brightness.light,
         overrides: [
           localRuntimeProvider.overrideWith(() => runtime),
@@ -59,6 +60,31 @@ void main() {
     ProviderScope.containerOf(tester.element(find.byType(RootGate))).read(localRuntimeLogsProvider);
     return runtime;
   }
+
+  testWidgets('a fresh NOVA launch skips guided setup and opens chat', (tester) async {
+    final runtime = RecordingRuntime(
+      const LocalRuntimeState(
+        loaded: true,
+        status: RuntimeStatus(phase: RuntimePhase.notInstalled, bundledVersion: 'r1'),
+      ),
+    );
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: const RootGate(home: Scaffold(body: Text('home'))),
+        brightness: Brightness.light,
+        prefs: const OnboardingPrefs(loaded: true),
+        overrides: [
+          localRuntimeProvider.overrideWith(() => runtime),
+          settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(find.text('home'), findsOneWidget);
+    expect(find.byType(RuntimeSetupPage), findsNothing);
+    expect(runtime.starts, isEmpty);
+  });
 
   testWidgets('installed auto starts once across repeated rebuilds', (tester) async {
     final runtime = await pump(tester);

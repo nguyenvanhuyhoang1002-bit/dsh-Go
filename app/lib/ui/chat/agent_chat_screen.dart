@@ -836,18 +836,32 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
                   ?.loginInSession ??
               false));
 
+  void _agentComputerOnlyNotice() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Đăng nhập và quản lý Agent được thực hiện trên máy tính đã ghép nối. NOVA không nhận mật khẩu hoặc API key trên điện thoại.'),
+        ),
+      );
+  }
+
   /// One of the App's rows (or an agent command that needs a screen).
   void _runOwn(String name) {
     final view = ref.read(agentChatProvider);
     final backend = view.backendId;
     void push(Route<void> route) => unawaited(Navigator.of(context).push(route));
     switch (agentSlashAction(name)) {
-      case AgentSlashAction.login when _signsInInSession(view):
+      case AgentSlashAction.login when isDesktop && _signsInInSession(view):
         unawaited(_controller.send('/login'));
-      case AgentSlashAction.login:
+      case AgentSlashAction.login when isDesktop:
         push(AgentSignInPage.route(backend));
-      case AgentSlashAction.channel:
+      case AgentSlashAction.login:
+        _agentComputerOnlyNotice();
+      case AgentSlashAction.channel when isDesktop:
         unawaited(showAgentChannelSheet(context, ref, backend));
+      case AgentSlashAction.channel:
+        _agentComputerOnlyNotice();
       case AgentSlashAction.model:
         unawaited(showAgentModelSheet(context));
       case AgentSlashAction.mode:
@@ -866,10 +880,14 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
         openAgentDetail(context, pane: AgentConversationPanel.subagents);
       case AgentSlashAction.history:
         unawaited(showAgentHistorySheet(context, label: _label(backend)));
-      case AgentSlashAction.settings:
+      case AgentSlashAction.settings when isDesktop:
         push(AgentSettingsPage.route(backend));
-      case AgentSlashAction.mcp:
+      case AgentSlashAction.settings:
+        _agentComputerOnlyNotice();
+      case AgentSlashAction.mcp when isDesktop:
         push(AgentInventoryPage.route(backend, AgentInventoryPart.mcp));
+      case AgentSlashAction.mcp:
+        _agentComputerOnlyNotice();
       case AgentSlashAction.terminal:
         final view = ref.read(agentChatProvider);
         unawaited(openTerminal(context, ref, cwd: view.transcript.cwd ?? view.session?.cwd));

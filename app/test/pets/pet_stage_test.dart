@@ -20,7 +20,7 @@ import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
 import 'package:dsh_app/ui/pets/pet_bubble.dart';
 import 'package:dsh_app/ui/pets/pet_perch.dart';
-import 'package:dsh_app/ui/pets/pet_sprite.dart';
+import 'package:dsh_app/ui/shell/nova_mascot_motion.dart';
 import 'package:dsh_app/ui/pets/pet_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -420,13 +420,19 @@ void main() {
     testWidgets('long press: 换宠物 · 藏起来 1 小时 · 宠物设置; hiding it hides it', (tester) async {
       await pumpPet(tester);
       await tester.longPressAt(hitBox(tester, deepy).center);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('换宠物'), findsOneWidget);
       expect(find.text('藏起来 1 小时'), findsOneWidget);
       expect(find.text('宠物设置'), findsOneWidget);
       await tester.tap(find.text('藏起来 1 小时'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(container.read(petPrefsProvider).hiddenUntil, clock.now.add(const Duration(hours: 1)));
+      // The preference updates first; the rabbit then completes its fade and
+      // the geometry poll publishes the fully hidden state. Do not settle an
+      // infinite idle animation; wait for this specific real state transition.
+      for (var i = 0; i < 40 && container.read(petLayerShownProvider); i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
       expect(container.read(petLayerShownProvider), isFalse);
     });
   });
@@ -523,7 +529,7 @@ void main() {
       final strip = tester.getRect(find.byKey(const ValueKey('strip')));
       expect((footY(tester, deepy) - strip.top).abs(), lessThanOrEqualTo(0.5));
       await tester.pump(const Duration(seconds: 2));
-      expect(tester.state<PetSpriteState>(find.byType(PetSprite)).frame, 0);
+      expect(tester.state<NovaMascotMotionState>(find.byType(NovaMascotMotion)).isMoving, isFalse);
       await tester.pump(const Duration(minutes: 6));
       expect(petLayer(tester).walking, isFalse);
     });

@@ -3,113 +3,63 @@ import 'package:flutter/rendering.dart';
 
 import '../../state/app_info.dart';
 import '../theme/theme.dart';
-import 'brand_glyph.g.dart';
 
-/// The dsh-go mark: a fish tail with its bubble.
-///
-/// Vector paths generated from the brand masters in `assets/brand/`
-/// (`brand_glyph.g.dart`, by `tool/make_brand_mark.py`), in the launcher icon's
-/// 108 grid, so the mark and the themed launcher layer
-/// (`android/app/src/main/res/drawable/ic_launcher_monochrome.xml`) never drift
-/// apart.
-///
-/// - By default the colour glyph: soft blue and lilac glass, one tuning for light
-///   pages and one for dark, picked by the theme.
-/// - [color]: one flat tint (a quiet footer, white on the poster card).
-/// - [tile]: the launcher tile, the glyph on the icon's gradient rounded square.
+/// NOVA's mascot mark. The source GIF is the user's original rabbit artwork.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 28, this.color, this.tile = false});
 
-  /// Height of the glyph (its width is [aspect] × this), or the side of the tile when
-  /// [tile] is true.
   final double size;
-
-  /// A flat tint instead of the colour glyph. Ignored on a tile.
+  /// Kept for existing lockup callers; the supplied mascot is never recoloured.
   final Color? color;
-
-  /// Draw the launcher tile (splash, about, update).
   final bool tile;
 
-  /// Width / height of the glyph.
-  static const aspect = BrandGlyph.aspect;
+  static const aspect = 80 / 69;
+  static const visualCentre = Offset(0.5, 0.56);
 
-  /// The glyph's visual centre, the area centroid of its ink, as fractions of its
-  /// width and height from the top left. A little below the box's centre: the body
-  /// carries the weight.
-  static final visualCentre = Offset(
-    (BrandGlyph.centroid.dx - BrandGlyph.box.left) / BrandGlyph.box.width,
-    (BrandGlyph.centroid.dy - BrandGlyph.box.top) / BrandGlyph.box.height,
-  );
-
-  /// How far to move a glyph of height [size] so its visual centre, not its box,
-  /// sits on the centre of the space it is centred in.
+  /// Keeps existing lockup callers aligned while the mascot artwork is used.
   static Offset opticalShift(double size) =>
       Offset((0.5 - visualCentre.dx) * size * aspect, (0.5 - visualCentre.dy) * size);
 
   @override
   Widget build(BuildContext context) {
-    final style = tile
-        ? _Style.tile
-        : color != null
-        ? _Style.mono
-        : Theme.of(context).brightness == Brightness.dark
-        ? _Style.dark
-        : _Style.light;
+    final dimensions = tile ? Size.square(size) : Size(size * aspect, size);
+    final mascot = TickerMode(
+      // A logo is a still frame. Animated states are reserved for activity indicators.
+      enabled: false,
+      child: Image.asset(
+        'assets/nova/nova_mascot.gif',
+        width: tile ? size * 0.82 : dimensions.width,
+        height: tile ? size * 0.82 : dimensions.height,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+        gaplessPlayback: true,
+      ),
+    );
+
     return Semantics(
       label: AppInfo.wordmark,
       image: true,
-      child: CustomPaint(
-        size: tile ? Size.square(size) : Size(size * aspect, size),
-        painter: _BrandPainter(style, color),
+      child: SizedBox.fromSize(
+        size: dimensions,
+        child: tile
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(size * 0.23),
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF143E68), Color(0xFF07182C)],
+                    ),
+                  ),
+                  child: Center(child: mascot),
+                ),
+              )
+            : Center(child: mascot),
       ),
     );
   }
-}
-
-enum _Style { light, dark, mono, tile }
-
-class _BrandPainter extends CustomPainter {
-  const _BrandPainter(this.style, this.color);
-
-  final _Style style;
-  final Color? color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    if (style == _Style.tile) {
-      const box = BrandGlyph.tileBox;
-      canvas.scale(size.width / box.width, size.height / box.height);
-      canvas.translate(-box.left, -box.top);
-      canvas.drawPath(BrandGlyph.tile, Paint()..shader = BrandGlyph.tileFill);
-      _glass(canvas, dark: true);
-    } else {
-      const box = BrandGlyph.box;
-      canvas.scale(size.height / box.height);
-      canvas.translate(-box.left, -box.top);
-      if (style == _Style.mono) {
-        final paint = Paint()..color = color!;
-        canvas.drawPath(BrandGlyph.body, paint);
-        canvas.drawPath(BrandGlyph.bubble, paint);
-      } else {
-        _glass(canvas, dark: style == _Style.dark);
-      }
-    }
-    canvas.restore();
-  }
-
-  /// The colour glyph: the tail's gradient over the whole silhouette, the fin (behind
-  /// the stem) and the belly (in front of it) over that, then the bubble.
-  static void _glass(Canvas canvas, {required bool dark}) {
-    canvas
-      ..drawPath(BrandGlyph.body, Paint()..shader = dark ? BrandGlyph.tailDark : BrandGlyph.tailLight)
-      ..drawPath(BrandGlyph.fin, Paint()..shader = dark ? BrandGlyph.finDark : BrandGlyph.finLight)
-      ..drawPath(BrandGlyph.belly, Paint()..shader = dark ? BrandGlyph.bellyDark : BrandGlyph.bellyLight)
-      ..drawPath(BrandGlyph.bubble, Paint()..shader = dark ? BrandGlyph.bubbleDark : BrandGlyph.bubbleLight);
-  }
-
-  @override
-  bool shouldRepaint(_BrandPainter old) => old.style != style || old.color != color;
 }
 
 /// The glyph and a wordmark on one line.
@@ -118,8 +68,8 @@ class _BrandPainter extends CustomPainter {
 /// text scale):
 /// - the glyph is [glyphScale] × the word's size tall;
 /// - its visual centre ([BrandMark.visualCentre]) sits on the centre of the word's
-///   main band: the x-height for a lowercase word (「dsh-go」), the cap height for
-///   capitals (「DSH」);
+///   main band: the x-height for a lowercase word (「nova」), the cap height for
+///   capitals (「NOVA」);
 /// - [gapScale] × the word's size separates the glyph's ink from the word.
 class BrandLockup extends StatelessWidget {
   const BrandLockup({

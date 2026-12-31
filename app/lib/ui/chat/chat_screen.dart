@@ -7,7 +7,7 @@
 import 'dart:async';
 
 import 'package:dsh_client/dsh_client.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +35,7 @@ import '../../state/attachments.dart';
 import '../../state/balance_state.dart';
 import '../../state/chat_error_text.dart';
 import '../../state/chat_state.dart';
+import '../../state/nova_local_ai_state.dart';
 import '../../state/commands_state.dart';
 import '../../state/compose_inbox.dart';
 import '../../state/composer_insert.dart';
@@ -109,6 +110,7 @@ import 'balance_widgets.dart';
 import 'chat_chrome.dart';
 import 'chat_header.dart';
 import 'chat_list.dart';
+import 'nova_local_chat_panel.dart';
 import 'composer.dart';
 import 'composer_toast.dart';
 import 'reply_feel.dart';
@@ -163,6 +165,9 @@ class ChatScreen extends ConsumerStatefulWidget {
 }
 
 class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObserver {
+  bool get _supportsOnDeviceAi => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool _useLocalNovaAi = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
   final _toTop = defaultTargetPlatform == TargetPlatform.iOS ? StatusBarTop() : null;
 
   void Function()? _endInteraction;
@@ -803,7 +808,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     if ((typed.isEmpty && drafts.isEmpty) || _creating != null || _syncWait != null) return;
     // Generation mode: an ordinary message whose first line is the
     // parameter header (media-generation §8, revision of 2026-10-28).
-    final generate = ref.read(generateModeProvider).byKey[_draftKey];
+    final localAiMode = _supportsOnDeviceAi && _useLocalNovaAi;
+    final generate = localAiMode ? null : ref.read(generateModeProvider).byKey[_draftKey];
+    if (localAiMode) {
+      final localQuote = ref.read(composerQuoteProvider)[_draftKey];
+      if (drafts.isNotEmpty || localQuote != null || generate != null) {
+        _composerToast('NOVA AI hiện nhận tin nhắn văn bản. Tệp đính kèm, trích dẫn và tạo ảnh cần chế độ Agent.');
+        return;
+      }
+      final localState = ref.read(novaLocalAiProvider);
+      if (!localState.isReady) {
+        _composerToast('Hãy tải mô hình NOVA AI trong khung trò chuyện trước khi gửi.');
+        return;
+      }
+      if (localState.isGenerating) {
+        _composerToast('NOVA đang trả lời. Hãy đợi câu trả lời hiện tại hoàn tất.');
+        return;
+      }
+      final turn = ref.read(novaLocalAiProvider.notifier).send(typed);
+      _input.clear();
+      _saveDraft();
+      final ok = await turn;
+      if (!mounted) return;
+      if (ok) {
+        Feel.cue(Cue.send);
+      } else {
+        _composerToast('NOVA chưa tạo được câu trả lời. Hãy kiểm tra thông báo lỗi rồi thử lại.');
+      }
+      return;
+    }
     if (generate != null && !_generateReady(generate, typed, drafts)) return;
     final client = ref.read(activeConnectionProvider).value?.client;
     if (client == null) return;
@@ -1905,7 +1938,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final sessionId = ref.watch(currentSessionProvider);
+    final selectedSessionId = ref.watch(currentSessionProvider);
+    final localAiState = ref.watch(novaLocalAiProvider);
+    final localAiMode = _supportsOnDeviceAi && _useLocalNovaAi;
+    // NOVA is the primary Android assistant. The DSH conversation selection
+    // remains in state and is shown again when the computer Agent mode is chosen.
+    final sessionId = localAiMode ? null : selectedSessionId;
     final connAsync = ref.watch(activeConnectionProvider);
     final conn = connAsync.value;
     final host = ref.watch(activeHostProvider);
@@ -1923,7 +1961,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final localIdle = local && !failureCard
         ? ref.watch(
             localRuntimeProvider.select(
-              (s) => s.status.runtimeMissing
+              (s) => (s.status.phase == RuntimePhase.notInstalled || s.status.runtimeMissing)
                   ? RuntimePhase.notInstalled
                   : s.status.phase == RuntimePhase.installed
                   ? RuntimePhase.installed
@@ -2060,7 +2098,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       });
     }
 
-    final title = switch (chat?.title ?? listedTitle) {
+    final title = localAiMode ? 'NOVA AI' : switch (chat?.title ?? listedTitle) {
       final t? when t.trim().isNotEmpty => chatTitleShown(t.trim()),
       _ => l10n.commonNewChat,
     };
@@ -2075,7 +2113,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
         : question != null
         ? questionText(question)
         : _spoken;
-    final sessionStatus = connected && (local || linkReady)
+    final sessionStatus = !localAiMode && connected && (local || linkReady)
         ? _sessionStatus(
             remote: !local,
             streamLost: chat?.streamLost ?? false,
@@ -2091,7 +2129,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
             spoken: spoken,
           )
         : null;
-    final status = switch (remoteStatus) {
+    final status = localAiMode
+        ? HeaderStatus(
+            localAiState.isLoading || localAiState.isGenerating
+                ? StatusTone.busy
+                : localAiState.isReady
+                ? StatusTone.ok
+                : StatusTone.idle,
+            localAiState.isLoading
+                ? 'Đang tải mô hình AI'
+                : localAiState.isGenerating
+                ? 'NOVA đang trả lời'
+                : localAiState.isReady
+                ? 'AI chạy trên điện thoại'
+                : 'Chưa tải mô hình AI',
+          )
+        : switch (remoteStatus) {
       final remote? => HeaderStatus(
         remote.tone,
         remote.label,
@@ -2221,9 +2274,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
               aside: typing,
               child: ChatChrome(
                 edges: _edges,
-                veiled: sessionId != null && !idleBlank,
+                veiled: !localAiMode && sessionId != null && !idleBlank,
                 aside: typing,
-                body: sessionId == null || idleBlank
+                body: localAiMode
+                    ? Padding(
+                        padding: EdgeInsets.only(top: headerHeight, bottom: ChatLayout.overlap),
+                        child: SingleChildScrollView(child: const NovaLocalChatPanel()),
+                      )
+                    : sessionId == null || idleBlank
                     ? Padding(
                         padding: EdgeInsets.only(top: headerHeight, bottom: ChatLayout.overlap),
                         child: Align(
@@ -2251,7 +2309,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                   starting: starting,
                                   tidying: tidying,
                                   idle: idle ?? (conn != null && !conn.hasDsh ? _noDshAction(host) : null),
-                                  onReconnect: connAsync.hasError && !connAsync.isLoading && !failureCard
+                                  onReconnect: (!connected && local && idle == null && !failureCard && !starting && !tidying) ||
+                                          (connAsync.hasError && !connAsync.isLoading && !failureCard)
                                       ? _reconnect
                                       : null,
                                   onSuggestion: _onSuggestion,
@@ -2328,19 +2387,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                   scrolledUnder: sessionId == null ? null : _edges.scrolledUnder,
                   title: title,
                   status: status,
-                  sessionStatus: local ? null : sessionStatus,
-                  detail: headerDetails.isEmpty ? null : headerDetails.join(' · '),
+                  sessionStatus: localAiMode || local ? null : sessionStatus,
+                  detail: localAiMode
+                      ? 'AI riêng chạy trực tiếp trên điện thoại'
+                      : headerDetails.isEmpty
+                      ? null
+                      : headerDetails.join(' · '),
                   sessionId: sessionId,
+                  dshSession: !localAiMode,
                   backend: 'dsh',
                   onOpenDrawer: widget.onOpenDrawer,
                   back: widget.back,
-                  onNewChat: sessionId == null || isChild || widget.back != null
+                  onNewChat: localAiMode
+                      ? () => unawaited(ref.read(novaLocalAiProvider.notifier).resetConversation())
+                      : sessionId == null || isChild || widget.back != null
                       ? null
                       : () {
                           Feel.tick();
                           ref.read(currentSessionProvider.notifier).select(null);
                         },
-                  onCall: isChild || isDesktop ? null : _callFromHeader,
+                  onCall: localAiMode || isChild || isDesktop ? null : _callFromHeader,
                   // The title pill opens the whole session's details (on a
                   // wide window it folds and unfolds the panel beside us).
                   onTitleTap: sessionId == null ? null : () => SessionDetailPage.open(context, sessionId, toggle: true),
@@ -2349,7 +2415,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                   // A new chat's title is only 「新对话」, so the model takes the
                   // header's right like on a wide window — picked before typing,
                   // once there is an engine to send to.
-                  trailing: narrow && (sessionId != null || !connected)
+                  trailing: _supportsOnDeviceAi
+                      ? IconButton(
+                          tooltip: localAiMode ? 'Chuyển sang Agent máy tính' : 'Quay lại NOVA AI',
+                          onPressed: () => setState(() => _useLocalNovaAi = !_useLocalNovaAi),
+                          icon: Icon(
+                            localAiMode ? Icons.computer_outlined : Icons.auto_awesome_rounded,
+                          ),
+                        )
+                      : narrow && (sessionId != null || !connected)
                       ? null
                       : ModelChip(
                           selection: sessionId == null ? pendingModel : chat?.model,
@@ -2362,12 +2436,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                   builder: (context, _) {
                     // The `@` word at the caret wins over a "/" line.
                     final editing = _fullscreenDraft && !readOnly;
-                    final live = connected && !readOnly && !editing;
+                    final live = connected && !localAiMode && !readOnly && !editing;
                     final mention = live && _mentions.isOpen;
                     final content = live && !mention ? _slashContent(commands) : null;
                     // The pet steps aside while a panel is up.
                     final sendToolbarOpen =
                         _sendToolbar != null &&
+                        !localAiMode &&
                         !readOnly &&
                         connected &&
                         (chat?.running ?? false) &&
@@ -2599,6 +2674,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           AppMotion.dynamicToolbar(context),
                       child: ExpandableToolbar(
                         expanded:
+                            !localAiMode &&
                             _sendToolbar != null &&
                             connected &&
                             (chat?.running ?? false) &&
@@ -2624,10 +2700,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           maxLines: Composer.linesFor(context),
                           focusNode: _focus,
                           connected: connected,
-                          running: chat?.running ?? false,
-                          stopping: chat?.stopping ?? false,
-                          sessionReady: chat?.controlReady ?? true,
-                          busy: _creating != null || _syncWait != null,
+                          sendWhenDisconnected: localAiMode,
+                          stopWhenDisconnected: localAiMode,
+                          running: localAiMode ? localAiState.isGenerating : chat?.running ?? false,
+                          stopping: localAiMode ? false : chat?.stopping ?? false,
+                          sessionReady: localAiMode ? true : chat?.controlReady ?? true,
+                          busy: _creating != null || _syncWait != null || (localAiMode && localAiState.isLoading),
                           // The header, the tool row and the strip
                           // already say an approval waits: the hint
                           // stays the plain one.
@@ -2644,7 +2722,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                               : question != null
                               ? l10n.commonWaitingAnswer
                               : null,
-                          placeholder: generate == null
+                          placeholder: localAiMode ? 'Nhắn tin cho NOVA…' : generate == null
                               ? null
                               : _editing && !generate.isVideo
                               ? l10n.mediaHintEdit
@@ -2652,25 +2730,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                               ? l10n.mediaHintVideo
                               : l10n.mediaHintImage,
                           onSend: _send,
-                          onSendOptions: chat?.controlReady ?? true ? _sendOptions : null,
+                          onSendOptions: !localAiMode && (chat?.controlReady ?? true) ? _sendOptions : null,
                           voice: _voice,
                           onKeyEvent: _composerKey,
-                          onContentInserted: connected ? _pasteContent : null,
+                          onContentInserted: connected && !localAiMode ? _pasteContent : null,
                           onDesktopPaste: isDesktop && connected ? _pasteDesktop : null,
                           hasDesktopClipboardAttachment:
                               isDesktop && connected ? () => ref.read(desktopClipboardProvider).hasAttachment() : null,
-                          onStop: _stop,
+                          onStop: localAiMode
+                              ? () => unawaited(ref.read(novaLocalAiProvider.notifier).cancel())
+                              : _stop,
                           hasAttachments: _drafts.isNotEmpty,
                           leading: TextFieldTapRegion(
                             groupId: _composerGroup,
                             child: AttachButton(
-                              onPressed: connected ? _attach : null,
+                              onPressed: connected && !localAiMode ? _attach : null,
                               onExpand: _creating == null && _syncWait == null ? () => _setDraftEditor(true) : null,
                               contextFraction: contextFraction,
                             ),
                           ),
                           keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
-                          footer: viewport.composerOpens && !isChild
+                          footer: !localAiMode && viewport.composerOpens && !isChild
                               ? ComposerModelPill(
                                   selection: sessionId == null ? pendingModel : chat?.model,
                                   onSelected: _modelTarget(),

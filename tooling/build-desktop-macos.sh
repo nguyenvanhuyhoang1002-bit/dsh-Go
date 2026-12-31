@@ -89,6 +89,7 @@ rm -rf "$BUILT"
 (
   cd "$APP"
   "$flutter_bin" pub get --enforce-lockfile
+  python3 tool/l10n_merge.py
   "$flutter_bin" "${build_args[@]}"
 )
 [[ -x "$BUILT/Contents/MacOS/DSH Go" ]] || die "Flutter built no app at $BUILT"

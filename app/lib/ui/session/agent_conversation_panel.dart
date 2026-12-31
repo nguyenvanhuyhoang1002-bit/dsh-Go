@@ -34,6 +34,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../desktop/platform.dart';
+
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../plugins/native/native_model.dart';
@@ -749,7 +751,7 @@ class _Basics extends ConsumerWidget {
               value: hostDisplay,
             ),
             // Its official sign-in or a channel: a tap switches.
-            if (agentHasChannels(backendInfo))
+            if (isDesktop && agentHasChannels(backendInfo))
               setting(
                 key: const ValueKey('agent-overview-channel'),
                 icon: AppIcons.apiKey,
@@ -810,12 +812,13 @@ class _Basics extends ConsumerWidget {
               title: l10n.botsTerminal,
               onTap: () => unawaited(openTerminal(context, ref, cwd: view.transcript.cwd ?? view.session?.cwd)),
             ),
-            setting(
-              key: const ValueKey('agent-overview-settings'),
-              icon: AppIcons.settings,
-              title: l10n.agentSettingsTitle,
-              onTap: () => unawaited(Navigator.of(context).push(AgentSettingsPage.route(view.backendId))),
-            ),
+            if (isDesktop)
+              setting(
+                key: const ValueKey('agent-overview-settings'),
+                icon: AppIcons.settings,
+                title: l10n.agentSettingsTitle,
+                onTap: () => unawaited(Navigator.of(context).push(AgentSettingsPage.route(view.backendId))),
+              ),
             if (caps.init && view.session != null)
               setting(
                 key: const ValueKey('agent-overview-init'),

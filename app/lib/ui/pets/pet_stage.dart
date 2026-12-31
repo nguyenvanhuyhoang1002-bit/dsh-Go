@@ -19,7 +19,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/platform.dart';
 import '../../feel/feel.dart';
 import '../../pets/pet_mood.dart';
 import '../../pets/pet_overlay_bridge.dart';
@@ -40,7 +39,19 @@ import '../theme/theme.dart';
 import 'pet_bubble.dart';
 import 'pet_menu.dart';
 import 'pet_perch.dart';
-import 'pet_sprite.dart';
+import 'pet_sprite.dart' show petScale;
+import '../shell/nova_mascot_motion.dart';
+
+NovaMascotMood _novaMascotMoodFor(PetStateName state) => switch (state) {
+  PetStateName.idle || PetStateName.sleeping => NovaMascotMood.idle,
+  PetStateName.waking => NovaMascotMood.greeting,
+  PetStateName.notification => NovaMascotMood.listening,
+  PetStateName.thinking => NovaMascotMood.thinking,
+  PetStateName.working || PetStateName.juggling || PetStateName.sweeping || PetStateName.carrying =>
+    NovaMascotMood.working,
+  PetStateName.attention => NovaMascotMood.success,
+  PetStateName.error => NovaMascotMood.error,
+};
 
 /// Geometry and timing shared with the tests.
 abstract final class PetMetrics {
@@ -1055,39 +1066,20 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
         : _reaction ?? (_walking ? pack.roam : null) ?? _variant ?? pack.animFor(pet.state, tier: pet.tier);
     _anim = anim;
     final flip = _walking && pack.mirrorWalking(right: _walkRight);
-
-    // Only the body takes touches: the animation's hit box, never below the
-    // foot line (the capsule under it keeps its taps).
-    final box = pack.hitBoxFor(anim);
-    final mirrored = flip
-        ? Rect.fromLTRB(2 * pack.anchorX - box.right, box.top, 2 * pack.anchorX - box.left, box.bottom)
-        : box;
+    // Match the rabbit's body/ears rather than making the entire transparent
+    // viewport clickable. The symmetric inset keeps taps outside the art passing through.
+    final sideInset = canvas.width * 0.08;
     final hitRect = Rect.fromLTRB(
-      mirrored.left * s,
-      mirrored.top * s,
-      mirrored.right * s,
-      math.min(mirrored.bottom, pack.baseline) * s,
+      sideInset,
+      0,
+      canvas.width - sideInset,
+      math.min(canvas.height, pack.baseline * s),
     );
     final shown = visible && _ready;
     final fadeDuration = AppMotion.of(context, AppMotion.standard);
     // Resume before the first visible fade-in frame; a reversed fade keeps running.
     if (shown) _bodyFullyHidden = false;
     final pauseSprite = !visible && (_bodyFullyHidden || fadeDuration == Duration.zero);
-    // On desktop Skia, stride high-rate ambient idle/sleeping loops to preserve exact
-    // real-time cycle duration without presenting 20 full-window frames per second.
-    final ambientIdle =
-        isDesktop &&
-        !_dragging &&
-        !_walking &&
-        _reaction == null &&
-        _variant == null &&
-        (pet.state == PetStateName.idle || pet.state == PetStateName.sleeping);
-    final spriteMinFrameMs = !ambientIdle
-        ? 0
-        : pet.state == PetStateName.sleeping
-        ? 200
-        : 120;
-
     final body = CompositedTransformFollower(
       link: spot.link,
       showWhenUnlinked: false,
@@ -1126,20 +1118,23 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
                   child: SizedBox.fromSize(
                     key: const ValueKey('pet-body'),
                     size: canvas,
-                    child: PetSprite(
-                      pack: pack,
-                      anim: anim,
-                      scale: s,
-                      flip: flip,
-                      paused: pauseSprite,
-                      minFrameMs: spriteMinFrameMs,
-                      onShown: () {
-                        if (_ready) return;
-                        // Shown during a frame: ready right after it.
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted && !_ready) setState(() => _ready = true);
-                        });
-                      },
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: NovaMascotMotion(
+                        width: canvas.width,
+                        height: math.min(canvas.height, pack.baseline * s),
+                        mood: _dragging || _reaction != null ? NovaMascotMood.greeting : _novaMascotMoodFor(pet.state),
+                        flip: flip,
+                        paused: pauseSprite,
+                        excludeFromSemantics: true,
+                        onShown: () {
+                          if (_ready) return;
+                          // The rabbit viewport has completed its first layout frame.
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted && !_ready) setState(() => _ready = true);
+                          });
+                        },
+                      ),
                     ),
                   ),
                 ),

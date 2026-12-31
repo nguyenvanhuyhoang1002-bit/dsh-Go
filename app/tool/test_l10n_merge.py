@@ -75,6 +75,7 @@ class MergeFixture(unittest.TestCase):
             'ru': 'Заголовок',
             'es': 'Título',
             'ko': '제목',
+            'vi': 'Tiêu đề',
         }
         for lang, value in self.defaults.items():
             self.write(lang, {'title': value})
@@ -114,12 +115,27 @@ class MergeCliTest(MergeFixture):
         self.write('ru', {'title': 'Заголовок для {name}'})
         self.write('es', {'title': 'Título para {name}'})
         self.write('ko', {'title': '{name} 제목'})
+        self.write('vi', {'title': 'Tiêu đề cho {name}'})
         result = self.run_cli('--no-gen')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         zh, en = [json.loads(output.read_text(encoding='utf-8')) for output in self.outputs[:2]]
         self.assertEqual(zh, {'@@locale': 'zh', 'title': '{name} 的标题',
                              '@title': {'placeholders': {'name': {'type': 'String'}}}})
         self.assertEqual(en, {'@@locale': 'en', 'title': 'Title for {name}'})
+
+    def test_missing_vietnamese_part_falls_back_to_english(self):
+        (self.parts / 'probe_vi.arb').unlink()
+        result = self.run_cli('--no-gen')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        vi = json.loads((self.parts.parent / 'app_vi.arb').read_text(encoding='utf-8'))
+        self.assertEqual(vi, {'@@locale': 'vi', 'title': 'Title'})
+
+    def test_partial_vietnamese_part_falls_back_per_key(self):
+        self.write('vi', {'title': 'Tiêu đề'})
+        result = self.run_cli('--no-gen')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        vi = json.loads((self.parts.parent / 'app_vi.arb').read_text(encoding='utf-8'))
+        self.assertEqual(vi, {'@@locale': 'vi', 'title': 'Tiêu đề'})
 
     def test_duplicate_message_key_is_not_silently_overwritten(self):
         (self.parts / 'probe_en.arb').write_text('{"title":"Correct","title":"Wrong"}', encoding='utf-8')
@@ -202,6 +218,7 @@ class AdditionalLocaleTest(MergeFixture):
         self.write('ru', {'title': ru})
         self.write('es', {'title': '{n, plural, one{{n} archivo} other{{n} archivos}}'})
         self.write('ko', {'title': '파일 {n}개'})
+        self.write('vi', {'title': '{n} tệp'})
         result = self.run_cli('--no-gen')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads((self.parts.parent / 'app_ru.arb').read_text(encoding='utf-8')),

@@ -53,6 +53,8 @@ class Composer extends StatefulWidget {
     this.keyboardInset = 0,
     required this.controller,
     required this.connected,
+    this.sendWhenDisconnected = false,
+    this.stopWhenDisconnected = false,
     required this.running,
     required this.onSend,
     required this.onStop,
@@ -95,6 +97,12 @@ class Composer extends StatefulWidget {
 
   /// 已连上 DSH。没连上时可以先打字,但发不出去。
   final bool connected;
+
+  /// NOVA's on-device model can send while DSH is not connected.
+  final bool sendWhenDisconnected;
+
+  /// NOVA's on-device model can stop its own generation while DSH is not connected.
+  final bool stopWhenDisconnected;
 
   /// 本轮正在生成:输入为空时发送键变成停止键。
   final bool running;
@@ -372,14 +380,17 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncOpen(canMeasure: true));
   }
 
+  bool get _sendAllowed => widget.connected || widget.sendWhenDisconnected;
+  bool get _stopAllowed => widget.connected || widget.stopWhenDisconnected;
+
   void _send() {
-    if (!widget.connected || !widget.sessionReady || widget.busy) return;
+    if (!_sendAllowed || !widget.sessionReady || widget.busy) return;
     Feel.moment(Haptic.send, widget.sendSound ? Cue.send : null);
     widget.onSend();
   }
 
   void _stop() {
-    if (!widget.connected || !widget.sessionReady || widget.busy || widget.stopping) return;
+    if (!_stopAllowed || !widget.sessionReady || widget.busy || widget.stopping) return;
     Feel.moment(Haptic.stopped, Cue.stopped);
     widget.onStop();
   }
@@ -429,7 +440,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
       if (event is KeyRepeatEvent) return KeyEventResult.handled;
       final draft = widget.controller.text.trim().isNotEmpty || widget.hasAttachments || widget.sendWhenEmpty;
       final dictating = widget.voice?.active ?? false;
-      if (draft && widget.connected && !widget.busy && !dictating) _send();
+      if (draft && _sendAllowed && widget.sessionReady && !widget.busy && !dictating) _send();
       return KeyEventResult.handled;
     }
     if (event is KeyRepeatEvent) return KeyEventResult.ignored;
@@ -437,7 +448,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
       _lastEscape = null;
       return KeyEventResult.ignored;
     }
-    if (!widget.sessionReady || !widget.connected || widget.busy || widget.stopping) {
+    if (!widget.sessionReady || !_stopAllowed || widget.busy || widget.stopping) {
       _lastEscape = null;
       return KeyEventResult.handled;
     }
@@ -579,15 +590,17 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
             final showStop = widget.running && empty && !dictating;
             final micAvailable = !dictating && !showStop && !widget.busy && (voice?.available ?? false);
             final showMic = micAvailable && empty;
-            final enabled =
-                !widget.busy && widget.connected && widget.sessionReady && (showStop || !empty || widget.sendWhenEmpty);
+            final enabled = !widget.busy && widget.sessionReady &&
+                (showStop
+                    ? _stopAllowed && !widget.stopping
+                    : _sendAllowed && (!empty || widget.sendWhenEmpty));
             final emptySend = empty && widget.sendWhenEmpty && !showStop && !showMic && !dictating;
             final waiting = widget.waiting || widget.waitHint != null;
             final hint = switch (phase) {
               VoicePhase.listening => l10n.chatListeningEllipsis,
               VoicePhase.transcribing => l10n.chatTranscribingEllipsis,
               _ =>
-                !widget.connected
+                !widget.connected && !widget.sendWhenDisconnected
                     ? l10n.chatConnectToSend
                     : !widget.sessionReady
                     ? l10n.stateChatSynchronizing

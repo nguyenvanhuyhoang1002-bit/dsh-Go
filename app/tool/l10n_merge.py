@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Merges the per-area ARB parts and regenerates the L10n class.
 
-  lib/l10n/parts/<area>_{zh,en,ja,ru,es,ko}.arb
+  lib/l10n/parts/<area>_{zh,en,ja,ru,es,ko,vi}.arb
       -> lib/l10n/app_zh.arb (template) + app_{en,ja,ru,es,ko}.arb
       -> flutter gen-l10n -> lib/l10n/gen/
 
@@ -21,7 +21,7 @@ Usage: tool/l10n_merge.py [--check] [--no-gen] [--part AREA] [--locale LOCALE ..
   --part AREA  validate only AREA in every selected locale (implies --check);
                keys clashing with other parts are still reported
   --locale     opt in to an additional complete static locale, e.g. --locale fr;
-               repeat for more locales. zh/en/ja/ru/es/ko are always required.
+               repeat for more locales. zh/en/ja/ru/es/ko/vi are always included; missing Vietnamese parts fall back to English.
 
 Unselected locale fragments are not loaded. Partial drafts never become a
 supported language by file discovery. Extra root-directory *.arb files are refused
@@ -41,7 +41,7 @@ from collections import OrderedDict
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L10N = os.path.join(APP, 'lib', 'l10n')
 PARTS = os.path.join(L10N, 'parts')
-LANGS = ('zh', 'en', 'ja', 'ru', 'es', 'ko')
+LANGS = ('zh', 'en', 'ja', 'ru', 'es', 'ko', 'vi')
 KEY_RE = re.compile(r'^[a-z][a-zA-Z0-9]*$')
 IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
 PLURAL_CASES = frozenset(('zero', 'one', 'two', 'few', 'many', 'other'))
@@ -224,11 +224,33 @@ def main(argv):
         data = {}
         for lang in langs:
             p = os.path.join(PARTS, f'{area}_{lang}.arb')
-            if not os.path.exists(p):
-                errors.append(f'{area}: missing {area}_{lang}.arb')
-                data[lang] = OrderedDict()
-                continue
-            data[lang] = load(p)
+            vi_file = lang == 'vi'
+            vi_path = p
+            vi_translation = os.path.exists(vi_path) if vi_file else False
+            if vi_file:
+                # Vietnamese translations may be curated incrementally. Start
+                # with the complete English catalog, then overlay translated keys.
+                # This keeps untranslated controls readable while preserving all
+                # keys and placeholder metadata required by gen-l10n.
+                english_path = os.path.join(PARTS, f'{area}_en.arb')
+                if not os.path.exists(english_path):
+                    errors.append(f'{area}: missing {area}_en.arb')
+                    data[lang] = OrderedDict()
+                    continue
+                data[lang] = load(english_path)
+                if vi_translation:
+                    translated = load(vi_path)
+                    translated_locale = translated.get('@@locale')
+                    if translated_locale not in (None, 'vi'):
+                        errors.append(f'{area}: vi: @@locale must equal "vi"')
+                    data[lang].update(translated)
+                data[lang]['@@locale'] = 'vi'
+            else:
+                if not os.path.exists(p):
+                    errors.append(f'{area}: missing {area}_{lang}.arb')
+                    data[lang] = OrderedDict()
+                    continue
+                data[lang] = load(p)
             errors += [f'{area}: {e}' for e in metadata_errors(data[lang], lang)]
             if '@@locale' in data[lang] and data[lang]['@@locale'] != lang:
                 errors.append(f'{area}: {lang}: @@locale must equal "{lang}"')

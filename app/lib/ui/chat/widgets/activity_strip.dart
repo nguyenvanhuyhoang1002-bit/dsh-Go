@@ -23,7 +23,7 @@ import '../activity_copy.dart';
 import '../dock/dock_pill.dart';
 import '../run_info.dart';
 import 'live_clock.dart';
-import 'whale_tail.dart';
+import '../../shell/nova_mascot_motion.dart';
 
 /// 生成中,输入条正上方的一颗玻璃胶囊:鲸尾(游速 = 出字速度)+ 此刻在做
 /// 什么 + 一句自述或趣味文案 + 本轮用时,有待办时右端是进度。点一下看本轮
@@ -49,7 +49,7 @@ class ActivityStripSlot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final hideStrip = ref.watch(uiHiddenProvider(UiHideItem.activityStrip));
     final showTokens = !ref.watch(uiHiddenProvider(UiHideItem.tokenCount));
-    final showWhale = !ref.watch(uiHiddenProvider(UiHideItem.whaleTail));
+    final showWhale = !ref.watch(uiHiddenProvider(UiHideItem.whaleTail)); // legacy visibility switch for the mascot slot
     final activity = ref.watch(runActivityProvider(sessionId));
     final pulse = ref.watch(runPulseProvider(sessionId));
     final operatingSystem = ref.watch(operatingSystemProvider);
@@ -110,7 +110,7 @@ class ActivityStripRise extends StatefulWidget {
   /// See [ActivityStrip.showTokens].
   final bool showTokens;
 
-  /// Whether to show the whale tail when no pet occupies the strip.
+  /// Whether to show NOVA's rabbit when no pet occupies the strip.
   final bool showWhale;
   final String? operatingSystem;
 
@@ -177,7 +177,7 @@ class _ActivityStripRiseState extends State<ActivityStripRise> with SingleTicker
     final strip = _last;
     if (strip == null) return const SizedBox(width: double.infinity);
     // The chat page's pet stands on the strip: one mascot a screen, so
-    // the whale tail steps aside while it does.
+    // the rabbit mascot stands on the strip instead of a second indicator.
     final perches = PetPerchScope.maybeOf(context);
     return AnimatedBuilder(
       animation: _height,
@@ -228,20 +228,20 @@ class ActivityStrip extends StatefulWidget {
 
   final RunActivity activity;
 
-  /// 鲸尾档位:0 等你,1–4 见 [SpeedGauge](见 [WhaleTail])。
+  /// Legacy speed level retained for existing callers; rabbit motion is state-driven.
   final int speedLevel;
 
   /// 长按时读一次当前估算速度。
   final double Function()? tokensPerSecond;
   final VoidCallback? onTap;
 
-  /// 鲸尾颜色;缺省是 DeepSeek 蓝(深色模式提亮),等你时是警示色。
+  /// Legacy colour field retained for source compatibility; the supplied rabbit is never recoloured.
   final Color? whaleColor;
 
   /// 右端的待办进度;聊天页上方有待办条时关掉,免得说两遍。
   final bool todoProgress;
 
-  /// 左端的鲸尾。宠物站在胶囊上或 `ui.json` 隐藏时收起(位置一起收掉,左右内边距相等)。
+  /// 左端的 NOVA 兔子。宠物站在胶囊上或隐藏时收起。
   final bool whale;
 
   /// Whether long-press stats include token speed (`ui.json` `hide: ["tokenCount"]`).
@@ -279,9 +279,7 @@ class _ActivityStripState extends State<ActivityStrip> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final dsh = DshColors.of(context);
     final a = widget.activity;
-    final whale = widget.whaleColor ?? (a.waiting ? dsh.warning : whaleColorFor(theme.brightness));
 
     final glass = GlassSurface(
       tier: GlassTier.chrome,
@@ -297,8 +295,7 @@ class _ActivityStripState extends State<ActivityStrip> {
           duration: AppMotion.of(context, AppMotion.standard),
           curve: AppMotion.std,
           builder: (context, t, _) => Padding(
-            // 9 + whale: the tail's own air makes up the difference; without
-            // it both ends are 14.
+            // The mascot has its own transparent space; without it both ends are 14.
             padding: EdgeInsets.fromLTRB(14 - 5 * t, 6, 14, 6),
             child: Row(
               children: [
@@ -312,9 +309,13 @@ class _ActivityStripState extends State<ActivityStrip> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // 自己一层:鲸尾每帧在动,不连累玻璃里的其余内容重绘。
+                            // Keep the animated rabbit isolated from the rest of the glass pill.
                             RepaintBoundary(
-                              child: WhaleTail(level: widget.speedLevel, color: whale, height: 20),
+                              child: NovaMascotMotion(
+                                height: 20,
+                                mood: a.waiting ? NovaMascotMood.listening : NovaMascotMood.working,
+                                excludeFromSemantics: true,
+                              ),
                             ),
                             const SizedBox(width: 6),
                           ],

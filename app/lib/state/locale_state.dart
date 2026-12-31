@@ -15,7 +15,8 @@ enum AppLanguage {
   ja,
   ru,
   es,
-  ko;
+  ko,
+  vi;
 
   /// The fixed locale, or null to follow the system languages.
   Locale? get locale => switch (this) {
@@ -26,6 +27,7 @@ enum AppLanguage {
     AppLanguage.ru => AppLocale.ru,
     AppLanguage.es => AppLocale.es,
     AppLanguage.ko => AppLocale.ko,
+    AppLanguage.vi => AppLocale.vi,
   };
 
   static AppLanguage parse(String? v) =>
@@ -40,13 +42,20 @@ class AppLanguageController extends Notifier<AppLanguage> {
   /// What the app starts with: [load] fills it in before runApp so the first
   /// frame is already in the chosen language. Tests pin zh
   /// (test/flutter_test_config.dart).
-  static AppLanguage initial = AppLanguage.system;
+  static AppLanguage initial = AppLanguage.vi;
 
   /// Reads the stored choice into [initial].
   static Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      initial = AppLanguage.parse(prefs.getString(prefsKey));
+      if (prefs.containsKey(prefsKey)) {
+        initial = AppLanguage.parse(prefs.getString(prefsKey));
+      } else {
+        // NOVA starts in Vietnamese on fresh installs; persist it so native
+        // Android notifications and the Flutter UI use the same locale.
+        initial = AppLanguage.vi;
+        await prefs.setString(prefsKey, AppLanguage.vi.name);
+      }
     } catch (_) {
       // Unreadable prefs: follow the system.
     }

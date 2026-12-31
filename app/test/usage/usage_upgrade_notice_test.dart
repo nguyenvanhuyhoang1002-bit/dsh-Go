@@ -263,7 +263,7 @@ void main() {
       usePhoneSurface(tester);
       await tester.pumpWidget(
         goldenApp(
-          home: RootGate(home: _home()),
+          home: RootGate(enableOnboarding: true, home: _home()),
           brightness: Brightness.light,
           overrides: [
             // The root gate's own settings, not the engine pages' ones.

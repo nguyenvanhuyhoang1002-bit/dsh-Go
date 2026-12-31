@@ -1,0 +1,139 @@
+name: Refresh NOVA UI goldens
+
+on:
+  push:
+    branches: [nova/branding-android-start]
+    paths:
+      - 'app/lib/ui/**'
+      - 'app/lib/state/app_info.dart'
+      - 'app/assets/nova/**'
+      - 'app/lib/l10n/parts/**'
+      - '.github/workflows/nova-refresh-goldens.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nova-goldens-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.7
+  TZ: Asia/Shanghai
+  DSH_TEST_FONT_DIR: /usr/share/fonts/opentype/noto
+  NOTO_CJK_VERSION: 1:20230817+repack1-3
+  NOTO_EMOJI_VERSION: v2.051
+
+jobs:
+  refresh:
+    name: Render and commit changed NOVA goldens
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: true
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Restore golden fonts
+        id: fonts
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/test-fonts
+          key: test-fonts-${{ env.NOTO_CJK_VERSION }}-${{ env.NOTO_EMOJI_VERSION }}
+
+      - name: Download golden fonts
+        if: steps.fonts.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -q
+          apt-get download fonts-noto-cjk="$NOTO_CJK_VERSION" fonts-noto-cjk-extra="$NOTO_CJK_VERSION"
+          for deb in fonts-noto-cjk*.deb; do dpkg-deb -x "$deb" unpacked; done
+          mkdir -p ~/test-fonts
+          cp unpacked/usr/share/fonts/opentype/noto/NotoSansCJK-{Regular,Bold,Light}.ttc ~/test-fonts/
+          curl -fsSL --retry 3 -o ~/test-fonts/NotoColorEmoji.ttf "https://raw.githubusercontent.com/googlefonts/noto-emoji/$NOTO_EMOJI_VERSION/fonts/NotoColorEmoji.ttf"
+          echo "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b  $HOME/test-fonts/NotoColorEmoji.ttf" | sha256sum -c -
+
+      - name: Save golden fonts
+        if: steps.fonts.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/test-fonts
+          key: ${{ steps.fonts.outputs.cache-primary-key }}
+
+      - name: Install golden fonts
+        run: |
+          sudo install -Dm644 -t "$DSH_TEST_FONT_DIR" ~/test-fonts/NotoSansCJK-*.ttc
+          sudo install -Dm644 ~/test-fonts/NotoColorEmoji.ttf /usr/share/fonts/noto/NotoColorEmoji.ttf
+
+      - name: Resolve Flutter dependencies
+        run: flutter pub get --enforce-lockfile
+
+
+      - name: Generate localized Flutter catalogs
+        working-directory: app
+        run: python3 tool/l10n_merge.py
+
+      - name: Re-render NOVA branded screens
+        id: render
+        run: |
+          flutter test --no-pub --update-goldens --concurrency=4 --reporter github \
+            test/community/community_page_test.dart \
+            test/update/update_golden_test.dart \
+            test/usage/usage_ui_test.dart \
+            test/usage/usage_upgrade_notice_test.dart \
+            test/star/star_prompt_test.dart
+
+      - name: Commit refreshed golden images
+        if: success() && steps.render.outcome == 'success'
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+
+          repo = Path(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip())
+          branch = os.environ['GITHUB_REF_NAME']
+          subprocess.run(['git', 'fetch', '--no-tags', 'origin', branch], cwd=repo, check=True)
+          remote = subprocess.check_output(['git', 'rev-parse', f'origin/{branch}'], cwd=repo, text=True).strip()
+          local = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip()
+          if remote != local:
+              print('Branch advanced during golden rendering; refusing to push a stale commit.')
+              raise SystemExit(0)
+          records = subprocess.check_output([
+              'git', 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames', '--', 'app/test'
+          ]).split(b'\0')
+          rendered = []
+          for record in records:
+              if not record:
+                  continue
+              relative = Path(os.fsdecode(record[3:]))
+              if relative.parts[:2] != ('app', 'test') or 'goldens' not in relative.parts:
+                  continue
+              path = repo / relative
+              if path.suffix == '.png' and path.is_file():
+                  rendered.append(relative.as_posix())
+          if not rendered:
+              print('No golden images changed.')
+              raise SystemExit(0)
+          subprocess.run(['git', 'add', '--', *rendered], cwd=repo, check=True)
+          subprocess.run([
+              'git', '-c', 'user.name=github-actions[bot]',
+              '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
+              'commit', '-m', 'Refresh NOVA UI golden baselines'
+          ], cwd=repo, check=True)
+          subprocess.run(['git', 'push', 'origin', f"HEAD:{os.environ['GITHUB_REF_NAME']}"], cwd=repo, check=True)
+          print(f'Committed {len(rendered)} refreshed golden images.')
+          PY

@@ -1,0 +1,151 @@
+name: NOVA Function Tests
+
+on:
+  push:
+    branches: [nova/branding-android-start]
+    paths:
+      - 'app/lib/**'
+      - 'app/test/**'
+      - 'app/android/**'
+      - '.github/workflows/nova-function-tests.yml'
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - 'app/lib/**'
+      - 'app/test/**'
+      - 'app/android/**'
+      - '.github/workflows/nova-function-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-function-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.47.7'
+  TZ: Asia/Ho_Chi_Minh
+  DSH_TEST_FONT_DIR: /usr/share/fonts/noto-cjk
+
+jobs:
+  flutter-tests:
+    name: NOVA UI and startup tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install test fonts
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra fonts-noto-color-emoji
+          sudo mkdir -p "$DSH_TEST_FONT_DIR"
+          FONT_FILE="$(fc-match -f '%{file}' 'Noto Sans CJK SC')"
+          test -n "$FONT_FILE"
+          test -s "$FONT_FILE"
+          echo "Using real Noto CJK font collection: $FONT_FILE"
+          # Ubuntu ships one TTC collection with the Noto CJK faces, not three
+          # separate Light/Regular/Bold files. Expose that installed collection
+          # under the three filenames expected by the Flutter test font loader.
+          for weight in Light Regular Bold; do
+            sudo install -m 0644 "$FONT_FILE" "$DSH_TEST_FONT_DIR/NotoSansCJK-$weight.ttc"
+          done
+          test -s "$DSH_TEST_FONT_DIR/NotoSansCJK-Light.ttc"
+          test -s "$DSH_TEST_FONT_DIR/NotoSansCJK-Regular.ttc"
+          test -s "$DSH_TEST_FONT_DIR/NotoSansCJK-Bold.ttc"
+          sudo fc-cache -f
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+
+      - name: Generate localized Flutter catalogs
+        working-directory: app
+        run: python3 tool/l10n_merge.py
+
+      - name: Test NOVA startup, branding and phone settings
+        run: |
+          flutter test --no-pub --reporter expanded --concurrency=2 \
+            test/shell/root_gate_autostart_test.dart \
+            test/shell/brand_mark_test.dart \
+            test/shell/nova_mascot_motion_test.dart \
+            test/pets/pet_stage_test.dart \
+            test/pets/pet_stage_pause_gate_test.dart \
+            test/settings/settings_overview_remote_test.dart
+
+      - name: Verify Android manifest and launcher resources are present
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = Path("android/app/src/main")
+          manifest = ET.parse(root / "AndroidManifest.xml").getroot()
+          app = manifest.find("application")
+          assert app is not None
+          ns = "{http://schemas.android.com/apk/res/android}"
+          assert app.attrib.get(ns + "icon") == "@mipmap/ic_launcher"
+          assert app.attrib.get(ns + "roundIcon") == "@mipmap/ic_launcher_round"
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml", "ic_launcher_frost.xml",
+                       "ic_launcher_frost_round.xml", "ic_launcher_ink.xml",
+                       "ic_launcher_ink_round.xml", "ic_launcher_night.xml",
+                       "ic_launcher_night_round.xml"):
+              p = root / "res" / "mipmap-anydpi-v26" / name
+              assert p.is_file(), f"Missing adaptive launcher icon: {p}"
+          print("PASS: Android application and adaptive launcher resources are present.")
+          PY
+
+      - name: Generate and verify NOVA native rabbit launcher assets
+        working-directory: .
+        run: |
+          python3 -m venv "$RUNNER_TEMP/nova-launcher-venv"
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" -m pip install --disable-pip-version-check --quiet Pillow
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" tooling/brand-nova-launcher.py
+          "$RUNNER_TEMP/nova-launcher-venv/bin/python" - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          res = Path("app/android/app/src/main/res")
+          for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+              for variant in ("", "_frost", "_ink", "_night"):
+                  for suffix in ("", "_round", "_foreground"):
+                      path = res / f"mipmap-{density}" / f"ic_launcher{variant}{suffix}.png"
+                      assert path.is_file() and path.stat().st_size > 100, f"Missing/empty launcher asset: {path}"
+                      with Image.open(path) as image:
+                          image.verify()
+          mask = res / "drawable-nodpi/ic_launcher_monochrome_mask.png"
+          assert mask.is_file(), "Missing themed rabbit launcher mask"
+          for path in sorted((res / "mipmap-mdpi").glob("ic_launcher*.png")):
+              print(f"PASS {path.name}: {Image.open(path).size}")
+          print("PASS: all Android launcher densities and variants use the rabbit asset.")
+          PY
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-function-test-evidence
+          path: |
+            app/build/reports/tests/
+            app/android/app/build/reports/tests/
+            app/test/**/failures/
+          if-no-files-found: warn
+          retention-days: 14

@@ -17,7 +17,8 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'empty_actions.dart';
 import 'widgets/stream_row.dart' show StreamChevron;
-import 'widgets/whale_tail.dart';
+import '../shell/brand_mark.dart';
+import '../shell/nova_mascot_motion.dart';
 
 /// 一条建议:一枚带色底的线性小图标 + 标题 + 一行说明,点了把 [prompt] 填进输入条
 /// 或执行自定义 [onTap]（ui.json / 插件 starter）。
@@ -252,7 +253,7 @@ class ChatEmptyState extends StatelessWidget {
 
   /// Another page's own head (an external agent's mark) in place of the
   /// theme's: shown whatever the theme's hero style, and kept while the pet
-  /// is drawn. Null: the theme's whale tail, badge or glyph.
+  /// is drawn. Null: the theme's NOVA mascot, badge or glyph.
   final Widget? hero;
 
   /// In place of the greeting (an agent's name).
@@ -368,10 +369,8 @@ class ChatEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The pet stands on the composer below: one mascot a screen,
-              // so the still whale tail fades while the pet is drawn. Its
-              // room stays, so nothing moves when the pet comes and goes.
-              // A page's own head stands where the whale tail does.
+              // The chat hero is NOVA's main companion. When a theme supplies its own
+              // pet or page header, keep the reserved space stable to avoid jumps.
               if (hero case final hero?)
                 enter(
                   Padding(
@@ -394,7 +393,7 @@ class ChatEmptyState extends StatelessWidget {
                         return const SizedBox.shrink();
                       }
                       return AnimatedOpacity(
-                        opacity: ref.watch(petTakesWhaleProvider) ? 0 : 1,
+                        opacity: 1, // Keep NOVA's main animated rabbit visible above the composer pet.
                         duration: AppMotion.of(context, AppMotion.standard),
                         curve: AppMotion.std,
                         child: Padding(
@@ -478,7 +477,7 @@ class ChatEmptyState extends StatelessWidget {
                   padding: EdgeInsets.only(top: compact ? 14 : 24),
                   child: _CollapsibleSuggestions(
                     editorial: editorial,
-                    label: AppLocale.usesEnglishFallback ? 'Quick start' : '快速上手',
+                    label: AppLocale.isVietnamese ? 'Bắt đầu nhanh' : AppLocale.usesEnglishFallback ? 'Quick start' : '快速上手',
                     child: _suggestionsBlock(order, tipList, editorial),
                   ),
                 )
@@ -516,7 +515,7 @@ class ChatEmptyState extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.all((compact ? 8 : 10) * scale),
-              child: WhaleTail(still: true, height: (compact ? 20 : 26) * scale, color: scheme.primary),
+              child: BrandMark(size: (compact ? 20 : 26) * scale),
             ),
           );
     final glyph = emptySpec.heroGlyph;
@@ -524,13 +523,10 @@ class ChatEmptyState extends StatelessWidget {
     TextStyle glyphStyle(double size, Color color) =>
         theme.textTheme.displaySmall!.copyWith(fontSize: size * scale, height: 1.1, color: color);
     return switch (emptySpec.heroStyle) {
-      ThemeHeroStyle.whale => WhaleTail(
-        still: true,
-        height: (compact ? 30 : 40) * scale,
-        // Under a pack the tail takes the pack's colour; lifted on dark, where 0.4 sinks into the page.
-        color: themeStyle.pack == null
-            ? whaleColorFor(theme.brightness).withValues(alpha: 0.4)
-            : scheme.primary.withValues(alpha: theme.brightness == Brightness.dark ? 0.6 : 0.45),
+      ThemeHeroStyle.whale => NovaMascotMotion(
+        // The original rabbit stays unchanged; only its idle motion is animated.
+        height: (compact ? 72 : 96) * scale,
+        mood: NovaMascotMood.idle,
       ),
       ThemeHeroStyle.glyph when glyph != null => Text(glyph, style: glyphStyle(compact ? 32 : 40, scheme.primary)),
       ThemeHeroStyle.seal when glyph != null => Transform.rotate(

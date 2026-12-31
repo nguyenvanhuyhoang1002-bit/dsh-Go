@@ -56,6 +56,8 @@ import 'usage_upgrade_notice.dart';
 /// - Runtime ready but nothing to talk to (no DeepSeek key, no custom provider
 ///   on the local engine), and the user never chose "稍后设置" → key entry.
 /// - Otherwise → home (`null`).
+/// NOVA opens directly into chat. Runtime installation and model/provider
+/// connection remain optional actions inside Settings, never a first-launch gate.
 OnboardingStep? initialOnboardingStep({
   required RuntimeStatus status,
   required bool hasApiKey,
@@ -110,11 +112,15 @@ bool runtimeStepAsks(RuntimeStatus status) =>
 /// onboarding or the home shell, and auto-starts the local engine once per launch
 /// (设置 › 引擎 › 打开 App 时自动启动).
 class RootGate extends ConsumerStatefulWidget {
-  const RootGate({super.key, this.home});
+  const RootGate({super.key, this.home, this.enableOnboarding = false});
 
   /// Stands in for [ModeHome] (tests).
   @visibleForTesting
   final Widget? home;
+
+  /// Enables the original setup flow only for explicit legacy callers/tests.
+  /// NOVA keeps this false on phones and opens directly into the app.
+  final bool enableOnboarding;
 
   @override
   ConsumerState<RootGate> createState() => _RootGateState();
@@ -405,7 +411,7 @@ class _RootGateState extends ConsumerState<RootGate> {
       // "重置运行环境" sends the user back through setup; 「卸载运行环境」
       // (localDeclined) stays home.
       ref.listen(localRuntimeProvider.select((s) => s.status.phase), (prev, next) {
-        if (_decided &&
+        if (widget.enableOnboarding && _decided &&
             _step == null &&
             next == RuntimePhase.notInstalled &&
             prev != RuntimePhase.notInstalled &&
@@ -452,7 +458,7 @@ class _RootGateState extends ConsumerState<RootGate> {
     final OnboardingPrefs? onboardingPrefs = !_decided && loaded ? ref.read(onboardingPrefsProvider) : null;
     final pendingStep = _decided
         ? _step
-        : (loaded && !isDesktop
+        : (widget.enableOnboarding && loaded && !isDesktop
               ? () {
                   final settings = ref.read(settingsProvider);
                   return initialOnboardingStep(
@@ -473,10 +479,10 @@ class _RootGateState extends ConsumerState<RootGate> {
       if (!_decided) {
         _decided = true;
         _step = pendingStep;
-        _chooseRuntime = !isDesktop && runtimeStepAsks(runtimeStatus!);
+        _chooseRuntime = widget.enableOnboarding && !isDesktop && runtimeStepAsks(runtimeStatus!);
         // The choice shows what installing costs: read it before it opens.
         if (_chooseRuntime && _step != null) ref.read(localFootprintProvider);
-        if (!isDesktop && _step != OnboardingStep.officialChannels) {
+        if (widget.enableOnboarding && !isDesktop && _step != OnboardingStep.officialChannels) {
           _resumeBeside(onboardingPrefs!.setupStep, runtimeStatus!);
         }
       }

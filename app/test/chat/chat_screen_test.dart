@@ -16,6 +16,7 @@ import 'package:dsh_app/state/models_state.dart';
 import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/ui/chat/chat_header.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
+import 'package:dsh_app/ui/chat/nova_local_chat_panel.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
 import 'package:dsh_app/ui/chat/empty_actions.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart';
@@ -25,8 +26,10 @@ import 'package:dsh_app/ui/chat/dock/dock_stack.dart' show DockStackMetrics;
 import 'package:dsh_app/ui/chat/widgets/auto_approve_pill.dart';
 import 'package:dsh_app/ui/chat/widgets/permission_pill.dart' show StripRiskChip;
 import 'package:dsh_app/ui/shell/sessions_drawer.dart';
+import 'package:dsh_app/ui/shell/nova_mascot_motion.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +38,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/harness.dart';
 import 'support/sample_chat.dart';
 
-Future<void> pumpScreen(WidgetTester tester, ChatHarness harness, {int frames = 6}) async {
+Future<void> pumpScreen(
+  WidgetTester tester,
+  ChatHarness harness, {
+  int frames = 6,
+  TargetPlatform platform = TargetPlatform.linux,
+}) async {
+  // The default suite exercises DSH; selected tests opt into Android's
+  // on-device NOVA path explicitly.
+  final previousPlatform = debugDefaultTargetPlatformOverride;
+  debugDefaultTargetPlatformOverride = platform;
+  addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
   usePhoneView(tester);
   mockClipboard(tester);
   await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
@@ -556,11 +569,12 @@ void main() {
       expect(containerOf(tester).read(pendingModelProvider), isNull);
     });
 
-    testWidgets('disconnected: hint shown and nothing is sent', (tester) async {
+    testWidgets('missing local runtime offers installation and does not send', (tester) async {
       final harness = ChatHarness(connected: false);
       await pumpScreen(tester, harness);
       expect(find.text('连接引擎后即可发送'), findsOneWidget);
-      expect(find.text('引擎未连接'), findsOneWidget);
+      expect(find.text('本机未安装运行环境'), findsOneWidget);
+      expect(find.text('安装运行环境'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '你好');
       await tester.pump();
@@ -568,6 +582,53 @@ void main() {
       await pumpFrames(tester);
       expect(harness.sessions.creates, 0);
     });
+  });
+
+  testWidgets('Vietnamese new chat shows NOVA Core recovery and the animated rabbit', (tester) async {
+    AppLocale.use(AppLocale.vi);
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    final harness = ChatHarness(connected: false);
+    await pumpScreen(tester, harness);
+
+    expect(find.text('NOVA Core chưa kết nối'), findsWidgets);
+    expect(find.text('Điện thoại chưa cài NOVA Core'), findsOneWidget);
+    expect(find.text('Cài NOVA Core'), findsOneWidget);
+    expect(find.text('Nhắn tin cho NOVA…'), findsOneWidget);
+    expect(find.byType(NovaMascotMotion), findsWidgets);
+
+    await tester.enterText(find.byType(TextField), 'Xin chào NOVA');
+    await tester.pump();
+    await tester.tap(find.byIcon(AppIcons.send));
+    await pumpFrames(tester);
+    expect(harness.sessions.creates, 0, reason: 'A message must not be discarded or sent while NOVA Core is missing');
+  });
+
+
+  testWidgets('Android opens NOVA AI inside the primary chat screen', (tester) async {
+    final harness = ChatHarness(connected: false);
+    await pumpScreen(tester, harness, platform: TargetPlatform.android);
+
+    expect(find.text('NOVA AI'), findsOneWidget);
+    expect(find.byType(NovaLocalChatPanel), findsOneWidget);
+    expect(find.text('Xin chào, mình là NOVA'), findsOneWidget);
+    expect(find.text('Tải và bật NOVA AI · 533 MB'), findsOneWidget);
+    expect(find.byType(NovaMascotMotion), findsWidgets);
+    expect(find.text('NOVA Core chưa kết nối'), findsNothing);
+  });
+
+  testWidgets('Android keeps the draft until the NOVA model is ready', (tester) async {
+    final harness = ChatHarness(connected: false);
+    await pumpScreen(tester, harness, platform: TargetPlatform.android);
+
+    await tester.enterText(find.byType(TextField), 'Xin chào NOVA');
+    await tester.pump();
+    await tester.tap(find.byIcon(AppIcons.send));
+    await pumpFrames(tester, 3);
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'Xin chào NOVA');
+    expect(harness.sessions.creates, 0);
+    expect(find.byType(NovaLocalChatPanel), findsOneWidget);
   });
 
   group('conversation', () {

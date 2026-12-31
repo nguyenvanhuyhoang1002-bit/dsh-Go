@@ -25,6 +25,8 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../desktop/platform.dart';
+
 import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/agent_backend_state.dart';
@@ -232,7 +234,7 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
                       l10n.channelCurrent,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary),
                     ),
-                    Flexible(child: AgentRouteChip(backendId: view.backendId, height: 28)),
+                    if (isDesktop) Flexible(child: AgentRouteChip(backendId: view.backendId, height: 28)),
                   ],
                 ),
               ),
@@ -291,9 +293,10 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
             ],
             const SizedBox(height: 12),
             // As 「管理模型 ›」 under DSH's: the agent's settings, over the sheet.
-            Center(
-              child: TextButton(
-                onPressed: () => unawaited(Navigator.of(context).push(AgentSettingsPage.route(view.backendId))),
+            if (isDesktop)
+              Center(
+                child: TextButton(
+                  onPressed: () => unawaited(Navigator.of(context).push(AgentSettingsPage.route(view.backendId))),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

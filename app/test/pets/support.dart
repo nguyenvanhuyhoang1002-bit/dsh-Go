@@ -47,7 +47,9 @@ Future<void> warmSheets(WidgetTester tester, PetPack pack, [Iterable<PetAnimatio
       image.dispose();
     }
   });
+
 }
+
 
 /// A fixed clock the test moves by hand.
 class TestClock {

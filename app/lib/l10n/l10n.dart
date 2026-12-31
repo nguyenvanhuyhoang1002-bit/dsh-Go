@@ -26,9 +26,10 @@ abstract final class AppLocale {
   static const ru = Locale('ru');
   static const es = Locale('es');
   static const ko = Locale('ko');
+  static const vi = Locale('vi');
 
   /// Canonical list of all locales the app knows.
-  static const all = [zhCN, en, ja, ru, es, ko];
+  static const all = [zhCN, en, ja, ru, es, ko, vi];
 
   /// Locales MaterialApp offers: generated [L10n] catalogs mapped cleanly so
   /// `zh` keeps `zh_CN` (keeping CJK glyphs Chinese on non-Chinese systems,
@@ -48,6 +49,8 @@ abstract final class AppLocale {
 
   static bool get isEnglish => _locale.languageCode == 'en';
 
+  static bool get isVietnamese => _locale.languageCode == 'vi';
+
   /// True when bilingual-only (zh/en) content should fall back to English.
   static bool get usesEnglishFallback => !isChinese;
 
@@ -60,6 +63,7 @@ abstract final class AppLocale {
     'ru' => ru,
     'es' => es,
     'ko' => ko,
+    'vi' => vi,
     _ => null,
   };
 

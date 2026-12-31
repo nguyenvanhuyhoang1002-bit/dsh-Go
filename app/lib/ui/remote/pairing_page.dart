@@ -181,7 +181,7 @@ class _RemotePairingPageState extends ConsumerState<RemotePairingPage> {
             PairingStep.resolving => _Busy(label: l10n.remotePairReading),
             PairingStep.confirming => _ConfirmStep(offer: flow.offer!, link: flow.link),
             PairingStep.claiming => _Busy(label: l10n.remotePairClaiming),
-            PairingStep.needsRelayToken => _RelayTokenStep(link: flow.link!, error: flow.error),
+            PairingStep.needsRelayToken => _RelayTokenStep(error: flow.error),
             PairingStep.showingCode => _CodeStep(flow: flow),
             PairingStep.done when _switchFailed => _SwitchFailed(
               hostName: flow.computer?.name ?? flow.host?.name ?? '',
@@ -392,17 +392,7 @@ class _ConfirmStep extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               fact(l10n.remotePairComputer, offer.hostName.isEmpty ? l10n.remoteHostFallback : offer.hostName),
-              if (link case final computerLink?) ...[
-                if (computerLink.addresses.isNotEmpty)
-                  fact(l10n.computerPairAddress, computerLink.addresses.join('\n')),
-                if (computerLink.relay != null) fact(l10n.computerPairRelay, computerLink.relay!),
-                fact(
-                  l10n.computerPairScope,
-                  computerLink.relay != null
-                      ? '${l10n.computerScopeCrossNetwork} · ${l10n.computerScopeRelay}'
-                      : l10n.computerScopeLanOnly,
-                ),
-              ] else ...[
+              if (link == null) ...[
                 fact(l10n.remotePairServer, offer.server),
                 fact(l10n.computerPairScope, '${l10n.computerScopeCrossNetwork} · DSH Remote'),
               ],
@@ -428,36 +418,11 @@ class _ConfirmStep extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
               ] else ...[
-                Container(
-                  key: const ValueKey('pairing-computer-scope-note'),
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  decoration: ShapeDecoration(
-                    color: colors.codeWellBg,
-                    shape: Squircle.border(AppShape.md, side: BorderSide(color: colors.codeWellBorder, width: 0.5)),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 1.5),
-                        child: Icon(
-                          link!.relay != null ? AppIcons.pathRelay : AppIcons.pathLan,
-                          size: 15,
-                          color: link!.relay != null ? theme.colorScheme.primary : colors.textTertiary,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          link!.relay != null ? l10n.computerPairRelayCrossNetHint : l10n.computerPairLanOnlyHint,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                            height: 1.45,
-                          ),
-                        ),
-                      ),
-                    ],
+                Text(
+                  'QR ghép nối đã xác minh máy tính. Hãy xác nhận tên máy tính trước khi tiếp tục.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.45,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -481,115 +446,40 @@ class _ConfirmStep extends ConsumerWidget {
   }
 }
 
-/// Self-hosted relay requested an access token: ask for it and retry without re-scanning.
-class _RelayTokenStep extends ConsumerStatefulWidget {
-  const _RelayTokenStep({required this.link, this.error});
+/// A protected self-hosted relay requires a separate access token. NOVA
+/// does not collect passwords, tokens or server addresses on the phone.
+class _RelayTokenStep extends ConsumerWidget {
+  const _RelayTokenStep({this.error});
 
-  final GatewayPairLink link;
   final RelayPairingError? error;
 
   @override
-  ConsumerState<_RelayTokenStep> createState() => _RelayTokenStepState();
-}
-
-class _RelayTokenStepState extends ConsumerState<_RelayTokenStep> {
-  final _token = TextEditingController();
-  bool _obscure = true;
-  String? _localError;
-
-  @override
-  void didUpdateWidget(_RelayTokenStep oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.error != oldWidget.error) _localError = null;
-  }
-
-  @override
-  void dispose() {
-    _token.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final text = _token.text.trim();
-    if (text.isEmpty) {
-      setState(() => _localError = context.l10n.computerPairRelayTokenHint);
-      return;
-    }
-    setState(() => _localError = null);
-    unawaited(ref.read(remotePairingProvider.notifier).submitRelayToken(text));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final colors = DshColors.of(context);
-    final notifier = ref.read(remotePairingProvider.notifier);
-    final relay = widget.link.relay;
-    final errorText = _localError ?? widget.error?.message;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Card(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(AppIcons.lock, size: 20, color: theme.colorScheme.primary),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(l10n.computerPairRelayTokenTitle, style: theme.textTheme.titleMedium)),
-                ],
-              ),
-              const SizedBox(height: 10),
-              if (relay != null) ...[
-                Text(
-                  relay,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppType.mono(size: 12.5, color: colors.textTertiary),
-                ),
-                const SizedBox(height: 8),
-              ],
-              Text(
-                l10n.computerPairRelayTokenBody,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant, height: 1.5),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                key: const ValueKey('pairing-relay-token-input'),
-                controller: _token,
-                autofocus: true,
-                obscureText: _obscure,
-                autocorrect: false,
-                enableSuggestions: false,
-                onChanged: (_) {
-                  if (_localError != null) setState(() => _localError = null);
-                },
-                onSubmitted: (_) => _submit(),
-                decoration: InputDecoration(
-                  hintText: l10n.computerPairRelayTokenHint,
-                  errorText: errorText,
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscure ? AppIcons.showSecret : AppIcons.hideSecret, size: 18),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  ),
-                ),
-              ),
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Không thể ghép nối bằng mã này', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            const Text(
+              'Máy tính đang yêu cầu mã truy cập riêng. NOVA không yêu cầu bạn nhập mật khẩu, token hoặc địa chỉ máy chủ. Hãy tạo mã QR ghép nối trực tiếp trên máy tính rồi quét lại.',
+            ),
+            if (error?.message case final message? when message.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(message, style: Theme.of(context).textTheme.bodySmall),
             ],
-          ),
+          ],
         ),
-        const SizedBox(height: 16),
-        FilledButton(
-          key: const ValueKey('pairing-relay-token-submit'),
-          onPressed: _submit,
-          child: Text(l10n.computerPairRelayTokenSubmit),
-        ),
-        const SizedBox(height: 4),
-        TextButton(onPressed: notifier.restart, child: Text(l10n.commonCancel)),
-      ],
-    );
-  }
+      ),
+      const SizedBox(height: 12),
+      FilledButton(
+        onPressed: ref.read(remotePairingProvider.notifier).restart,
+        child: const Text('Quét mã QR khác'),
+      ),
+    ],
+  );
 }
 
 /// The code, digit by digit, until the computer submitted it.
