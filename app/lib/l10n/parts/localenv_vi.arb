@@ -1,0 +1,15 @@
+{
+  "localEnvUnavailable": "NOVA Core chưa thể chạy trên thiết bị này",
+  "localEnvInstallTitle": "Cài NOVA Core trên điện thoại",
+  "localEnvInstallMessage": "Chạy NOVA Core trực tiếp trên điện thoại này",
+  "localEnvNotInstalled": "Điện thoại chưa cài NOVA Core",
+  "localEnvUninstall": "Gỡ NOVA Core",
+  "localEnvUninstallHint": "Giải phóng dung lượng",
+  "localEnvUninstallTitle": "Gỡ NOVA Core?",
+  "localEnvUninstallBody": "Các cuộc trò chuyện, không gian làm việc, tiện ích mở rộng, cài đặt và kỹ năng lưu trên điện thoại sẽ bị xóa.",
+  "localEnvUninstallConfirm": "Gỡ cài đặt",
+  "localEnvUninstallFailed": "Không thể gỡ cài đặt. Hãy thử lại.",
+  "localEnvPhoneNeedsRuntime": "Cần cài NOVA Core trên điện thoại",
+  "localEnvSignInNeedsRuntime": "Cần NOVA Core trên điện thoại",
+  "localEnvSignInInstallFirst": "Hãy cài NOVA Core trước"
+}
