@@ -11,5 +11,9 @@
   "localEnvUninstallFailed": "Không thể gỡ cài đặt. Hãy thử lại.",
   "localEnvPhoneNeedsRuntime": "Cần cài NOVA Core trên điện thoại",
   "localEnvSignInNeedsRuntime": "Cần NOVA Core trên điện thoại",
-  "localEnvSignInInstallFirst": "Hãy cài NOVA Core trước"
+  "localEnvSignInInstallFirst": "Hãy cài NOVA Core trước",
+  "localEnvChooseTitle": "NOVA Core sẽ chạy ở đâu?",
+  "localEnvRemoteDetail": "Dùng NOVA Core trên máy tính hoặc máy chủ",
+  "localEnvChooseUseTitle": "Bạn muốn sử dụng NOVA như thế nào?",
+  "localEnvRemoteUseTitle": "Kết nối tới NOVA trên máy tính hoặc máy chủ"
 }
