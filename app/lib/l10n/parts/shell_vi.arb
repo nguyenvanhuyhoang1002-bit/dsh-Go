@@ -26,5 +26,17 @@
   "shellSignInDeepSeek": "Đăng nhập bằng DeepSeek",
   "shellUseApiKey": "Sử dụng API key",
   "shellOtherProviders": "Nhà cung cấp khác",
-  "shellSetUpLater": "Thiết lập sau"
+  "shellSetUpLater": "Thiết lập sau",
+  "shellBrowserUrlCopied": "Không thể mở trình duyệt. Liên kết đã được sao chép.",
+  "shellSaveTryAgain": "Không thể lưu. Hãy thử lại.",
+  "shellApiKeyUpdated": "Đã cập nhật API key",
+  "shellReplaceApiKey": "Thay API key",
+  "shellEnterApiKey": "Nhập API key",
+  "shellApiKeyBilling": "Chi phí được tính theo mức sử dụng trên nền tảng DeepSeek",
+  "shellSaving": "Đang lưu",
+  "shellSaveContinue": "Lưu và tiếp tục",
+  "shellClearField": "Xóa nội dung",
+  "shellShow": "Hiện",
+  "shellApiKeyEncrypted": "API key được mã hóa trên điện thoại này",
+  "shellGetApiKey": "Lấy API key"
 }
